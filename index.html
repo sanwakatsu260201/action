@@ -35,6 +35,10 @@ button{font-family:inherit;border:none;cursor:pointer;-webkit-tap-highlight-colo
 .note{font-size:12px;color:#c9bfe0;line-height:1.5;max-width:660px;margin:2px 0 4px}
 .card.lock .cn{color:#9a90b8}
 .card .cl{font-size:10px;color:#ffd45c;line-height:1.2;height:12px}
+.lobbyList{text-align:left;font-size:15px;line-height:1.7}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:15px;margin:4px 0;cursor:pointer}
+.chk input{width:20px;height:20px}
+#resRank{font-size:15px;line-height:1.6}
 .sprog{font-size:13px;color:#c9bfe0;margin-top:4px}
 .lv{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.3);padding:7px 16px;border-radius:999px;font-size:15px;margin:3px;font-weight:700}
 .lv.on{background:#ffd45c;color:#3a2a00;border-color:#ffd45c}
@@ -85,7 +89,7 @@ h2{margin:4px 0 6px;font-size:22px}
 
 <div id="title" class="overlay">
   <div class="logo">昔話<span>ファイターズ</span></div>
-  <div class="sub">キャラ刷新版 v0.5</div>
+  <div class="sub">キャラ刷新版 v0.6</div>
   <button class="big" id="toStory">ストーリー</button>
   <button class="big" id="toSelect">CPUとたいせん</button>
   <button class="big" id="toNet">ネットたいせん</button>
@@ -111,7 +115,7 @@ h2{margin:4px 0 6px;font-size:22px}
     <p><b>はめ対策</b>：同じ技ばかり当てると、だんだん弱くなります。続けて4回当てられると、そのあと少しのあいだ無敵になり、ぬけ出せます。</p>
     <p><b>そのほか</b>：空中でもう1回ジャンプできます。台の上で下に入れ続けると下に降ります。</p>
     <p><b>ストーリー</b>：キャラごとに全5話。負けても、その話からやり直せます。最初は5人のストーリーが遊べて、1つクリアするごとに新しいストーリーが1つ増えます。記録はこのスマホ（ブラウザ）の中に保存されるので、ブラウザの閲覧データを消すと記録も消えます。</p>
-    <p><b>ネットたいせん</b>：片方が「部屋を作る」を押し、出てきた4けたのコードを相手に伝えます。相手はコードを入れて「部屋に入る」を押します。</p>
+    <p><b>ネットたいせん</b>：最大4人で遊べます。1人が「部屋を作る」を押し、出てきた4けたのコードをほかの人に伝えます。ほかの人はコードを入れて「部屋に入る」を押します。人数がそろったら、部屋を作った人が「開始」を押します。あいている枠はCPUで埋めることもできます。最後まで残った人の勝ちです。</p>
     <p><b>PC</b>：移動＝←→（A・D）／上下＝↑↓（W・S）／ジャンプ＝スペース／攻撃＝J／必殺＝K／ガード＝L／奥義＝I／一時停止＝P</p>
   </div>
   <button class="mid" id="howBack">もどる</button>
@@ -125,6 +129,11 @@ h2{margin:4px 0 6px;font-size:22px}
     <div class="row"><input id="codeIn" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"><button class="big" id="joinBtn" style="min-width:0">部屋に入る</button></div>
   </div>
   <div id="lobbyMsg" class="msg"></div>
+  <div id="lobbyList" class="msg lobbyList"></div>
+  <div id="lobbyHost" class="hidden">
+    <label class="chk"><input type="checkbox" id="fillCpu" checked> あいている枠をCPUで埋める</label>
+    <button class="big" id="netStart" disabled>開始</button>
+  </div>
   <button class="mid" id="lobbyBack">もどる</button>
 </div>
 
@@ -156,6 +165,7 @@ h2{margin:4px 0 6px;font-size:22px}
 
 <div id="result" class="overlay hidden">
   <div class="res" id="resText">勝ち！</div>
+  <div class="msg" id="resRank"></div>
   <div class="msg" id="resMsg"></div>
   <button class="big" id="againBtn">もういちど</button>
   <div class="row"><button class="mid" id="resSelect">キャラをえらびなおす</button><button class="mid" id="resTitle">タイトルへ</button></div>
@@ -368,7 +378,7 @@ function playSfx(n){switch(n){
 
 /* ===== バトル状態 ===== */
 let mode='title',selChar='momo',selLevel='normal';
-let P1=null,P2=null,projs=[],parts=[],hitlag=0,shake=0,flash=0,bt=0,gameOverT=0,paused=false,winner=null,bgT=0;
+let P1=null,P2=null,FS=[],projs=[],parts=[],hitlag=0,shake=0,flash=0,bt=0,gameOverT=0,paused=false,winner=null,bgT=0;
 
 function startBattle(){
   const pool=ORDER.filter(k=>k!==selChar);
@@ -376,6 +386,7 @@ function startBattle(){
 }
 function startBattleWith(pk,ek,lv,boss){
   P1=makeFighter(pk,330,1,false);P2=makeFighter(ek,630,-1,true,lv);
+  P1.slot=0;P1.ctrl='local';P1.kind='human';P2.slot=1;P2.ctrl='cpu';P2.kind='cpu';FS=[P1,P2];
   if(boss){P2.c=Object.assign({},P2.c,{name:typeof boss==='string'?boss:'鬼の大将',weight:P2.c.weight*1.4});P2.boss=true;}
   projs=[];parts=[];hitlag=0;shake=0;flash=0;bt=0;gameOverT=0;paused=false;winner=null;superFreeze=0;cutIn=null;
   mode='battle';show(null);setBattleUI(true);
@@ -386,7 +397,7 @@ function setBattleUI(on){
 }
 function togglePause(){paused=!paused;show(paused?'pause':null);}
 
-function startAtk(f,name){f.atk=f.c.atk[name];f.atkName=name;f.atkT=0;f.hitDone=false;}
+function startAtk(f,name){f.atk=f.c.atk[name];f.atkName=name;f.atkT=0;f.hitSet=new Set();}
 
 function updateFighter(f,I,P,o){
   if(f.dead){if(f.stocks>0){f.respawnT--;if(f.respawnT<=0)respawn(f);}return;}
@@ -489,14 +500,14 @@ function physics(f,hurt){
 
 function atkBox(f,box){const[ox,oy,w,h]=box;const x1=f.facing>0?f.x+ox:f.x-ox-w;return{x1,x2:x1+w,y1:f.y+oy,y2:f.y+oy+h};}
 function checkAtk(a,b){
-  if(!a.atk||a.hitDone||a.dead||b.dead)return;
+  if(!a.atk||a.dead||b.dead||(a.hitSet&&a.hitSet.has(b)))return;
   const A=a.atk;if(!A.box)return;
   if(a.atkT<A.s||a.atkT>=A.s+A.a)return;
   const bx=atkBox(a,A.box),hb={x1:b.x-b.c.hw,x2:b.x+b.c.hw,y1:b.y-b.c.h,y2:b.y};
   if(bx.x1<hb.x2&&bx.x2>hb.x1&&bx.y1<hb.y2&&bx.y2>hb.y1){
     const dir=A.sym?(Math.sign(b.x-a.x)||a.facing):a.facing;
     const hx=(Math.max(bx.x1,hb.x1)+Math.min(bx.x2,hb.x2))/2,hy=(Math.max(bx.y1,hb.y1)+Math.min(bx.y2,hb.y2))/2;
-    if(applyHit(a,b,A,dir,hx,hy))a.hitDone=true;
+    if(applyHit(a,b,A,dir,hx,hy)){if(!a.hitSet)a.hitSet=new Set();a.hitSet.add(b);}
   }
 }
 function applyHit(att,tgt,A,dirX,hx,hy){
@@ -555,8 +566,9 @@ function updateProjs(){
     p.x+=p.vx;p.vy+=gv;p.y+=p.vy;p.life--;
     if(p.p.wave)p.y+=Math.sin(p.life*0.35)*p.p.wave;
     if(SPIN[p.t])p.rot+=p.t==='wind'?0.25:0.3;else p.rot=Math.atan2(p.vy,Math.abs(p.vx)||1);
-    const o=p.owner===P1?P2:P1,r=p.p.r;
-    if(p.life>0&&!o.dead&&o.inv<=0&&p.x+r>o.x-o.c.hw&&p.x-r<o.x+o.c.hw&&p.y+r>o.y-o.c.h&&p.y-r<o.y){applyHit(p.owner,o,p.p,Math.sign(p.vx)||p.dir,p.x,p.y);p.life=0;}
+    const r=p.p.r;
+    if(p.life>0)for(const o of FS){if(o===p.owner||o.dead||o.inv>0)continue;
+      if(p.x+r>o.x-o.c.hw&&p.x-r<o.x+o.c.hw&&p.y+r>o.y-o.c.h&&p.y-r<o.y){applyHit(p.owner,o,p.p,Math.sign(p.vx)||p.dir,p.x,p.y);p.life=0;break;}}
     if(gv>0.05)for(const s of STAGE.plats){if(p.vy>0&&Math.abs(p.y-s.y)<6&&p.x>s.x1&&p.x<s.x2){p.vy=-p.vy*0.5;}}
     if(p.y>m.y&&p.y<m.bottom&&p.x>m.x1&&p.x<m.x2)p.life=0;
     if(p.x<-300||p.x>W+300||p.y>H+200||p.y<-400)p.life=0;
@@ -570,10 +582,10 @@ function ko(f){
   burst(ex,ey,'#ffffff',16,9);burst(ex,ey,f.c.color,16,9);
   ring(ex,ey,10,30,'#ffffff');
   shake=16;flash=0.6;sfx('ko');f.respawnT=80;projs=projs.filter(p=>p.owner!==f);
-  if(f.stocks<=0&&!winner){winner=f===P1?P2:P1;gameOverT=0;}
+  if(f.stocks<=0){const alive=FS.filter(x=>x.stocks>0);f.place=alive.length+1;if(alive.length<=1&&!winner){winner=alive[0]||f;winner.place=1;gameOverT=0;}}
 }
 function respawn(f){
-  Object.assign(f,{x:W/2,y:100,vx:0,vy:0,dmg:0,inv:150,dead:false,onGround:false,jumps:f.c.maxJ,upBUsed:false,atk:null,atkName:'',hitstun:0,shield:100,dizzy:0,state:'air',drop:0});
+  Object.assign(f,{x:W/2+(FS.length>2?(FS.indexOf(f)-(FS.length-1)/2)*70:0),y:100,vx:0,vy:0,dmg:0,inv:150,dead:false,onGround:false,jumps:f.c.maxJ,upBUsed:false,atk:null,atkName:'',hitstun:0,shield:100,dizzy:0,state:'air',drop:0});
 }
 
 /* ===== CPU ===== */
@@ -727,12 +739,16 @@ function startSuper(f,mx){
   superFreeze=50;cutIn={f};sfx('ult');
 }
 function endSuper(f){f.sup=null;f.state=f.onGround?'idle':'air';}
-function supHit(f,o,box,ang){
-  if(f.sup.hit||o.dead)return;
-  const hb={x1:o.x-o.c.hw,x2:o.x+o.c.hw,y1:o.y-o.c.h,y2:o.y};
-  if(box.x1<hb.x2&&box.x2>hb.x1&&box.y1<hb.y2&&box.y2>hb.y1){
-    const dir=Math.sign(o.x-f.x)||f.facing;
-    if(applyHit(f,o,Object.assign({},SUPHIT,{ang}),dir,(Math.max(box.x1,hb.x1)+Math.min(box.x2,hb.x2))/2,o.y-o.c.h/2)){f.sup.hit=true;f.sup.hitT=f.sup.t;flash=Math.max(flash,0.5);shake=18;}
+function supHit(f,o,box,ang,rad){
+  if(!f.sup.hs)f.sup.hs=new Set();
+  for(const t of FS){
+    if(t===f||t.dead||f.sup.hs.has(t))continue;
+    const hb={x1:t.x-t.c.hw,x2:t.x+t.c.hw,y1:t.y-t.c.h,y2:t.y};
+    let hx,hy;
+    if(rad){if(Math.hypot(t.x-f.x,(t.y-t.c.h/2)-(f.y-f.c.h/2))>rad+t.c.hw)continue;hx=t.x;hy=t.y-t.c.h/2;}
+    else{if(!(box.x1<hb.x2&&box.x2>hb.x1&&box.y1<hb.y2&&box.y2>hb.y1))continue;hx=(Math.max(box.x1,hb.x1)+Math.min(box.x2,hb.x2))/2;hy=t.y-t.c.h/2;}
+    const dir=Math.sign(t.x-f.x)||f.facing;
+    if(applyHit(f,t,Object.assign({},SUPHIT,{ang}),dir,hx,hy)){f.sup.hs.add(t);if(!f.sup.hit){f.sup.hit=true;f.sup.hitT=f.sup.t;}flash=Math.max(flash,0.5);shake=18;}
   }
 }
 function superStep(f,o){
@@ -744,7 +760,7 @@ function superStep(f,o){
   }else if(S.type==='burst'){
     f.vx=0;if(!f.onGround)f.vy=Math.min(f.vy,1);
     if(t===8){sfx('hitBig');ring(f.x,f.y-f.c.h/2,20,24,T.col);}
-    if(t>=8&&t<18&&!o.dead&&Math.hypot(o.x-f.x,(o.y-o.c.h/2)-(f.y-f.c.h/2))<190+o.c.hw)supHit(f,o,{x1:-1e4,x2:1e4,y1:-1e4,y2:1e4},70);
+    if(t>=8&&t<18)supHit(f,o,null,70,190);
     if(t>=34)endSuper(f);
   }else if(S.type==='rush'){
     if(t<6)f.vx=0;
@@ -800,7 +816,7 @@ function drawSuperFx(g,f){
 }
 function drawCutIn(g){
   if(!cutIn||superFreeze<=0||!cutIn.f)return;
-  const f=cutIn.f,S=SUPERS[f.key],t=50-superFreeze,fromLeft=f===P1,slide=clamp(t/9,0,1),out=clamp((t-42)/8,0,1);
+  const f=cutIn.f,S=SUPERS[f.key],t=50-superFreeze,fromLeft=f.x<W/2,slide=clamp(t/9,0,1),out=clamp((t-42)/8,0,1);
   g.save();
   g.fillStyle=`rgba(10,6,22,${Math.min(0.62,t*0.06)})`;g.fillRect(0,0,W,H);
   const y=H/2-80;g.globalAlpha=1-out;
@@ -838,19 +854,21 @@ function tick(){
   if(paused)return;
   sim();
 }
+function targetOf(f){let best=null,bd=1e9;for(const o of FS){if(o===f||o.stocks<=0)continue;const d=Math.hypot(o.x-f.x,o.y-f.y)+(o.dead?5000:0);if(d<bd){bd=d;best=o;}}return best||FS.find(o=>o!==f)||f;}
 function sim(){
   bt++;
   if(bt===60)sfx('go');
   if(superFreeze>0){superFreeze--;if(superFreeze===0)cutIn=null;updateParts();return;}
   if(hitlag>0){hitlag--;return;}
   const ready=bt>60&&!winner;
-  const r2=NET.on?netRemoteInput():null;
-  const i1=ready?playerInput():emptyI(),i2=ready?(NET.on?r2:cpuInput(P2,P1)):emptyI();
-  updateFighter(P1,i1,P1.prevI,P2);updateFighter(P2,i2,P2.prevI,P1);
-  P1.prevI=i1;P2.prevI=i2;
-  checkAtk(P1,P2);checkAtk(P2,P1);
+  const raw=FS.map(f=>f.ctrl==='remote'?netRemoteInput(f.slot):null);
+  const tg=FS.map(f=>targetOf(f));
+  const ins=FS.map((f,i)=>{if(!ready)return emptyI();if(f.ctrl==='local')return playerInput();if(f.ctrl==='cpu')return cpuInput(f,tg[i]);return raw[i]||emptyI();});
+  FS.forEach((f,i)=>updateFighter(f,ins[i],f.prevI,tg[i]));
+  FS.forEach((f,i)=>{f.prevI=ins[i];});
+  for(const a of FS)for(const b of FS)if(a!==b)checkAtk(a,b);
   updateProjs();
-  checkBlast(P1);checkBlast(P2);
+  FS.forEach(checkBlast);
   updateParts();
   if(shake>0){shake*=0.86;if(shake<0.3)shake=0;}
   if(flash>0)flash=Math.max(0,flash-0.05);
@@ -858,11 +876,15 @@ function sim(){
 }
 function showResult(){
   mode='result';setBattleUI(false);
+  $('resRank').innerHTML='';
   if(NET.on){
-    if(NET.role==='host')netCtrl({t:'result',w:winner===P1?1:2});
-    const me=NET.role==='host'?P1:P2;
-    $('resText').textContent=winner===me?'あなたの勝ち！':'相手の勝ち…';
-    NET.meReady=false;NET.oppReady=false;NET.oppPicking=false;netRe=false;updResMsg();
+    FS.forEach(f=>{if(!f.place)f.place=f===winner?1:FS.length;});
+    if(NET.role==='host')netSend({t:'result',pl:FS.map(f=>f.place)});
+    const me=FS.find(isMine)||FS[0];
+    if(FS.length===2)$('resText').textContent=winner===me?'あなたの勝ち！':'相手の勝ち…';
+    else $('resText').textContent=me.place===1?'あなたの優勝！':`あなたは${me.place}位`;
+    if(FS.length>2)$('resRank').innerHTML=[...FS].sort((a,b)=>a.place-b.place).map(f=>`<span style="color:${SLOT_COL[f.slot]};font-weight:800">${f.place}位</span>　${labelOf(f)}（${CHARS[f.key].name}）`).join('<br>');
+    NET.meReady=false;NET.mePicking=false;netRe=false;for(const p of NET.peers){p.ready=false;p.picking=false;}if(NET.role==='host')broadcastStatus();else{NET.st={r:0,n:0,pk:0};updResMsg();}
     $('againBtn').textContent='同じキャラで再戦';$('againBtn').disabled=false;
     $('resSelect').classList.remove('hidden');$('resSelect').textContent='キャラを変えて再戦';$('resTitle').textContent='退出する';
   }else if(storyMode){
@@ -1707,15 +1729,19 @@ function offInd(g,f){
   const px=clamp(f.x,26,W-26),py=clamp(f.y-40,74,H-26);
   g.fillStyle=f.c.color;g.strokeStyle='#ffffff';g.lineWidth=3;circ(g,px,py,16,true);
   g.fillStyle='#ffffff';g.font='bold 16px '+FONT;g.textAlign='center';g.textBaseline='middle';
-  g.fillText(f===P1?'1':(NET.on?'2':'C'),px,py+1);g.textBaseline='alphabetic';
+  g.fillText(NET.on?String(f.slot+1):(f.slot===0?'1':'C'),px,py+1);g.textBaseline='alphabetic';
 }
-function isMine(f){return NET.on?(NET.role==='host'?f===P1:f===P2):f===P1;}
+function isMine(f){return !!f&&f.slot===(NET.on?NET.mySlot:0);}
+function labelOf(f){if(isMine(f))return'あなた';if(!NET.on||f.kind==='cpu')return'CPU';return FS.length===2?'相手':`${f.slot+1}P`;}
+function tagOf(f){if(!NET.on)return f.slot===0?'1P':'CPU';return f.kind==='cpu'?'CPU':`${f.slot+1}P`;}
 function drawTag(g,f,txt,mine){
   if(!f||f.dead)return;
   const x=f.x,y=f.y-f.c.h-(f.c.tagY??16);
   g.font='bold 13px '+FONT;g.textAlign='center';
   const w=g.measureText(txt).width+12;
-  g.fillStyle=mine?'#ffd45c':'rgba(255,255,255,0.85)';rr(g,x-w/2,y-16,w,18,6);g.fill();
+  const multi=NET.on&&FS.length>2;
+  g.fillStyle=multi?SLOT_COL[f.slot]:(mine?'#ffd45c':'rgba(255,255,255,0.85)');rr(g,x-w/2,y-16,w,18,6);g.fill();
+  if(multi&&mine){g.strokeStyle='#ffffff';g.lineWidth=2.5;g.stroke();}
   g.beginPath();g.moveTo(x-5,y+2);g.lineTo(x+5,y+2);g.lineTo(x,y+7);g.closePath();g.fill();
   g.fillStyle='#2a1a40';g.fillText(txt,x,y-2.5);
 }
@@ -1725,21 +1751,27 @@ function dmgColor(d){
   else{const t=(d-60)/90;r=lerp(255,225,t);gg=lerp(215,45,t);b=lerp(70,35,t);}
   return`rgb(${r|0},${gg|0},${b|0})`;
 }
-function hudPanel(g,f,x,y,label){
-  g.fillStyle='rgba(20,14,40,0.62)';rr(g,x,y,240,62,12);g.fill();
+function hudPanel(g,f,x,y,label,w){
+  w=w||240;const cmp=w<230;
+  g.fillStyle='rgba(20,14,40,0.62)';rr(g,x,y,w,62,12);g.fill();
+  if(NET.on&&FS.length>2){g.fillStyle=SLOT_COL[f.slot];rr(g,x,y+8,4,46,2);g.fill();}
   g.save();g.beginPath();g.arc(x+32,y+31,24,0,Math.PI*2);g.fillStyle='#ffe9d6';g.fill();g.clip();
   g.translate(x+(f.c.pX||30),y+(f.c.pY||40));g.scale(f.c.pS||1.5,f.c.pS||1.5);
   HEADS[f.key](g,0,0,{t:bgT});
   g.restore();
-  g.textAlign='left';g.fillStyle='#ffffff';g.font='bold 14px '+FONT;g.fillText(label+'：'+f.c.name,x+64,y+21);
-  const d=Math.floor(f.dmg);g.font='bold 30px '+FONT;g.lineWidth=4;g.strokeStyle='#1a1028';
-  g.strokeText(d+'%',x+64,y+54);g.fillStyle=dmgColor(d);g.fillText(d+'%',x+64,y+54);
-  for(let i=0;i<3;i++){g.fillStyle=i<f.stocks?f.c.color:'rgba(255,255,255,0.15)';g.strokeStyle='#ffffff';g.lineWidth=1.5;circ(g,x+166+i*22,y+37,7,i<f.stocks);}
+  if(f.stocks<=0&&f.dead){g.fillStyle='rgba(20,14,40,0.55)';rr(g,x,y,w,62,12);g.fill();}
+  g.textAlign='left';g.fillStyle='#ffffff';g.font=`bold ${cmp?13:14}px `+FONT;
+  const nm=cmp?(f.c.short||f.c.name):f.c.name;g.fillText(label+'：'+nm,x+62,y+21,w-70);
+  const d=Math.floor(f.dmg);g.font=`bold ${cmp?24:30}px `+FONT;g.lineWidth=4;g.strokeStyle='#1a1028';
+  g.strokeText(d+'%',x+62,y+54);g.fillStyle=dmgColor(d);g.fillText(d+'%',x+62,y+54);
+  const sx=cmp?x+w-50:x+w-74,sp=cmp?16:22,sr=cmp?5.5:7,gw=cmp?62:80,gx=cmp?x+w-70:sx-16;
+  for(let i=0;i<3;i++){g.fillStyle=i<f.stocks?f.c.color:'rgba(255,255,255,0.15)';g.strokeStyle='#ffffff';g.lineWidth=1.5;circ(g,sx+i*sp,y+37,sr,i<f.stocks);}
   const gv=clamp(f.gauge||0,0,100),full=gv>=100;
-  g.fillStyle='rgba(255,255,255,0.16)';rr(g,x+150,y+49,80,7,3.5);g.fill();
+  g.fillStyle='rgba(255,255,255,0.16)';rr(g,gx,y+49,gw,7,3.5);g.fill();
   g.fillStyle=full?`hsl(${45+10*Math.sin(bgT*0.2)},100%,${60+12*Math.sin(bgT*0.2)}%)`:'#e9b83a';
-  if(gv>0){rr(g,x+150,y+49,Math.max(7,80*gv/100),7,3.5);g.fill();}
-  if(full){g.font='bold 11px '+FONT;g.textAlign='right';g.fillStyle='#ffde59';g.fillText('奥義OK',x+232,y+21);g.textAlign='left';}
+  if(gv>0){rr(g,gx,y+49,Math.max(7,gw*gv/100),7,3.5);g.fill();}
+  if(full&&!cmp){g.font='bold 11px '+FONT;g.textAlign='right';g.fillStyle='#ffde59';g.fillText('奥義OK',x+w-8,y+21);g.textAlign='left';}
+  if(f.stocks<=0&&f.dead&&f.place){g.font='900 20px '+FONT;g.textAlign='right';g.fillStyle='#ffffff';g.fillText(f.place+'位',x+w-10,y+30);g.textAlign='left';}
 }
 function drawCenterText(g){
   let txt=null;
@@ -1753,20 +1785,23 @@ function render(){
   ctx.save();
   if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
   drawBG(ctx);drawStage(ctx);
-  const inGame=(mode==='battle'||mode==='result')&&P1;
+  const inGame=(mode==='battle'||mode==='result')&&FS.length>0;
   if(inGame){
-    drawSuperFx(ctx,P1);drawSuperFx(ctx,P2);
+    for(const f of FS)drawSuperFx(ctx,f);
     for(const p of projs)drawProj(ctx,p);
-    drawFighter(ctx,P2);drawFighter(ctx,P1);
-    drawTag(ctx,P1,'1P',isMine(P1));drawTag(ctx,P2,NET.on?'2P':'CPU',isMine(P2));
-    drawParts(ctx);offInd(ctx,P1);offInd(ctx,P2);
+    const order=[...FS].sort((a,b)=>isMine(a)-isMine(b));
+    for(const f of order)drawFighter(ctx,f);
+    for(const f of FS)drawTag(ctx,f,tagOf(f),isMine(f));
+    drawParts(ctx);for(const f of FS)offInd(ctx,f);
   }
   ctx.restore();
   if(inGame){
-    const l1=NET.on?(isMine(P1)?'あなた':'相手'):'あなた',l2=NET.on?(isMine(P2)?'あなた':'相手'):'CPU';
-    hudPanel(ctx,P1,14,10,l1);hudPanel(ctx,P2,W-254,10,l2);drawCenterText(ctx);
+    if(FS.length<=2){hudPanel(ctx,FS[0],14,10,labelOf(FS[0]));if(FS[1])hudPanel(ctx,FS[1],W-254,10,labelOf(FS[1]));}
+    else{const xs=[8,219,535,746];FS.forEach((f,i)=>hudPanel(ctx,f,xs[i],8,labelOf(f),205));}
+    drawCenterText(ctx);
     drawCutIn(ctx);
-    const me=NET.on?(NET.role==='host'?P1:P2):P1,rd=(me.gauge||0)>=100;
+    if(info&&bgT<info.until){ctx.font='bold 15px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(info.text).width+28;ctx.fillStyle='rgba(20,14,40,0.78)';rr(ctx,W/2-tw/2,76,tw,30,10);ctx.fill();ctx.fillStyle='#ffffff';ctx.fillText(info.text,W/2,97);}
+    const me=FS.find(isMine)||FS[0],rd=(me.gauge||0)>=100;
     if(ultBtn.classList.contains('ready')!==rd)ultBtn.classList.toggle('ready',rd);
   }
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash})`;ctx.fillRect(0,0,W,H);}
@@ -1998,23 +2033,29 @@ function showEnding(){
 }
 function startStoryBattle(){const st=STORIES[storyChar].stages[storyIdx];startBattleWith(storyChar,st.enemy,st.lv,st.boss||false);}
 
-/* ===== ネット対戦 ===== */
-const PREFIX='mukashi-fighters-v1-';
-const NET={on:false,role:null,peer:null,ctrl:null,game:null,code:'',ev:[],snap:null,remoteI:null,lastCnt:{j:0,a:0,s:0,u:0},myCnt:{j:0,a:0,s:0,u:0},prevLocal:emptyI(),myChar:'momo',oppChar:'momo',seq:0,lastSeq:-1,leaving:false,timer:null};
-let netMode=false;
+/* ===== ネット対戦（最大4人） ===== */
+const PREFIX='mukashi-fighters-v2-';
+const MAXP=4;
+const SLOT_COL=['#ff6b6b','#4aa3ff','#ffc93c','#5fd068'];
+const NET={on:false,role:null,peer:null,ctrl:null,game:null,code:'',ev:[],snap:null,peers:[],mySlot:0,myCnt:{j:0,a:0,s:0,u:0},prevLocal:emptyI(),myChar:'momo',seq:0,lastSeq:-1,leaving:false,timer:null,fillCpu:true,slots:null,meReady:false,mePicking:false,st:{r:0,n:0,pk:0},lastSeen:0,lobbyM:[]};
+let netMode=false,info=null;
 const netOK=typeof Peer!=='undefined'&&!!(window.RTCPeerConnection);
+function setInfo(t){info={text:t,until:bgT+200};}
 function lobbyMsg(h){$('lobbyMsg').innerHTML=h;}
 function setLobbyBusy(b){$('lobbyMain').classList.toggle('hidden',b);}
 function netReset(){
   clearTimeout(NET.timer);NET.leaving=true;
+  for(const p of NET.peers){try{p.ctrl&&p.ctrl.close();}catch(_){}try{p.game&&p.game.close();}catch(_){}}
   try{NET.ctrl&&NET.ctrl.close();}catch(_){}
   try{NET.game&&NET.game.close();}catch(_){}
   try{NET.peer&&NET.peer.destroy();}catch(_){}
-  Object.assign(NET,{on:false,role:null,peer:null,ctrl:null,game:null,code:'',ev:[],snap:null,remoteI:null,leaving:false,timer:null});
+  Object.assign(NET,{on:false,role:null,peer:null,ctrl:null,game:null,code:'',ev:[],snap:null,peers:[],mySlot:0,leaving:false,timer:null,slots:null,meReady:false,mePicking:false,st:{r:0,n:0,pk:0},lobbyM:[],welcomed:false,lastSeen:0});
+  $('lobbyHost').classList.add('hidden');$('lobbyList').innerHTML='';
 }
 function netErrText(err){
   const t=err&&err.type;
   if(t==='peer-unavailable')return'その部屋コードの部屋が見つかりませんでした。<br>コードを確かめて、もう一度お試しください。';
+  if(t==='full')return'その部屋は満員か、すでに対戦が始まっています。';
   if(t==='browser-incompatible')return'このブラウザはネット対戦に対応していません。';
   if(t==='timeout')return'相手とつながりませんでした。<br>通信環境によってはつながらないことがあります。Wi-Fiを切りかえて、もう一度お試しください。';
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return'接続サーバーにつながりませんでした。<br>少し時間をおいて、もう一度お試しください。';
@@ -2024,106 +2065,178 @@ function netFail(err){if(NET.leaving)return;const msg=netErrText(err);netReset()
 function netLost(text){
   if(NET.leaving||!NET.role)return;
   const inGame=NET.on;netReset();
-  if(inGame||mode==='result'){mode='title';P1=P2=null;setBattleUI(false);$('noticeText').innerHTML=text||'相手との接続が切れました。';show('notice');}
-  else{setLobbyBusy(false);lobbyMsg(text||'相手との接続が切れました。');}
+  if(inGame||mode==='result'||mode==='select'){mode='title';P1=P2=null;FS=[];setBattleUI(false);$('noticeText').innerHTML=text||'接続が切れました。';show('notice');}
+  else{setLobbyBusy(false);lobbyMsg(text||'接続が切れました。');}
 }
-function netCtrl(m){try{if(NET.ctrl&&NET.ctrl.open)NET.ctrl.send(m);}catch(_){}}
-function bindCtrl(c){c.on('data',onCtrl);c.on('close',()=>netLost());c.on('error',()=>netLost());}
-function bindGame(c){c.on('data',onGame);c.on('close',()=>netLost());}
-function netHost(){
-  netReset();NET.role='host';setLobbyBusy(true);tryHost(0);
-}
+// 送信：参加者は部屋を作った人へ、部屋を作った人は全員へ
+function sendTo(p,m){try{if(p.ctrl&&p.ctrl.open)p.ctrl.send(m);}catch(_){}}
+function netSend(m){if(NET.role==='host'){for(const p of NET.peers)sendTo(p,m);}else{try{if(NET.ctrl&&NET.ctrl.open)NET.ctrl.send(m);}catch(_){}}}
+/* --- 部屋を作る側 --- */
+function netHost(){netReset();NET.role='host';NET.mySlot=0;setLobbyBusy(true);tryHost(0);}
 function tryHost(n){
   const code=String(Math.floor(1000+Math.random()*9000));NET.code=code;
   lobbyMsg('部屋を作っています…');
   const peer=new Peer(PREFIX+code,{debug:0});NET.peer=peer;
-  peer.on('open',()=>{lobbyMsg(`部屋コード<br><span class="code">${code}</span><br>相手にこのコードを伝えてください。<br>相手が入るのを待っています…`);});
-  peer.on('connection',conn=>{
-    const type=conn.metadata&&conn.metadata.type;
-    if(type==='ctrl'&&!NET.ctrl){NET.ctrl=conn;bindCtrl(conn);}
-    else if(type==='game'&&!NET.game){NET.game=conn;bindGame(conn);}
-    else{try{conn.close();}catch(_){}}
-  });
+  peer.on('open',()=>{lobbyMsg(`部屋コード<br><span class="code">${code}</span><br>参加する人にこのコードを伝えてください（最大4人）`);$('lobbyHost').classList.remove('hidden');renderLobby();});
+  peer.on('connection',conn=>hostConn(conn));
   peer.on('error',err=>{
     if(err.type==='unavailable-id'&&n<5){try{peer.destroy();}catch(_){}tryHost(n+1);}
-    else if(NET.on&&err.type!=='peer-unavailable'){/* 対戦中の接続サーバー切断は無視 */}
+    else if((NET.on||NET.peers.length)&&err.type!=='peer-unavailable'){/* 接続サーバーとの切断は、つながっている相手には影響しない */}
     else netFail(err);
   });
   peer.on('disconnected',()=>{if(!NET.leaving&&!NET.on){try{peer.reconnect();}catch(_){}}});
 }
+function hostConn(conn){
+  const type=conn.metadata&&conn.metadata.type;let rec=NET.peers.find(p=>p.id===conn.peer);
+  if(!rec){
+    const used=NET.peers.map(p=>p.slot);let slot=-1;for(let s=1;s<MAXP;s++)if(!used.includes(s)){slot=s;break;}
+    if(slot<0||mode!=='lobby'){conn.on('open',()=>{try{conn.send({t:'full'});}catch(_){}setTimeout(()=>{try{conn.close();}catch(_){}},400);});return;}
+    rec={id:conn.peer,slot,ctrl:null,game:null,char:'momo',ready:false,picking:false,remoteI:null,lastCnt:{j:0,a:0,s:0,u:0},lastSeen:performance.now(),joined:false};
+    NET.peers.push(rec);
+  }
+  if(type==='ctrl'){rec.ctrl=conn;conn.on('data',m=>{rec.lastSeen=performance.now();hostCtrl(rec,m);});conn.on('close',()=>peerLeft(rec));conn.on('error',()=>peerLeft(rec));}
+  else if(type==='game'){rec.game=conn;conn.on('data',m=>{rec.lastSeen=performance.now();if(m&&m.i){const a=m.i,c=m.c||[0,0,0,0];rec.remoteI={l:!!a[0],r:!!a[1],u:!!a[2],d:!!a[3],uDom:!!a[4],dDom:!!a[5],guard:!!a[6],j:c[0],a:c[1],s:c[2],ul:c[3]||0};}});}
+}
+function hostCtrl(rec,m){
+  if(!m||!m.t)return;
+  if(m.t==='hello'){rec.char=CHARS[m.char]?m.char:'momo';rec.joined=true;sendTo(rec,{t:'welcome',slot:rec.slot});broadcastLobby();sfx('select');}
+  else if(m.t==='ready'){rec.char=CHARS[m.char]?m.char:rec.char;rec.ready=true;rec.picking=false;hostTryRematch();broadcastStatus();}
+  else if(m.t==='picking'){rec.picking=true;rec.ready=false;broadcastStatus();}
+  else if(m.t==='picked'){rec.picking=false;broadcastStatus();}
+  else if(m.t==='bye')peerLeft(rec);
+}
+function peerLeft(rec){
+  if(!NET.peers.includes(rec))return;
+  NET.peers=NET.peers.filter(p=>p!==rec);
+  try{rec.ctrl&&rec.ctrl.close();}catch(_){}try{rec.game&&rec.game.close();}catch(_){}
+  if(mode==='lobby'){broadcastLobby();return;}
+  const f=FS.find(x=>x.slot===rec.slot);
+  if(f){f.kind='cpu';f.ctrl='cpu';f.isCPU=true;f.level='normal';}
+  if(NET.slots){const s=NET.slots.find(x=>x.slot===rec.slot);if(s)s.kind='cpu';}
+  netSend({t:'left',slot:rec.slot});
+  setInfo(`${rec.slot+1}Pが退出しました（CPUが引きつぎます）`);
+  if(!NET.peers.length&&mode!=='battle'){netLost('ほかの参加者が全員退出しました。');return;}
+  broadcastStatus();hostTryRematch();
+}
+function lobbyMembers(){
+  const m=[{slot:0,char:NET.myChar}];
+  for(const p of NET.peers)if(p.joined)m.push({slot:p.slot,char:p.char});
+  return m.sort((a,b)=>a.slot-b.slot);
+}
+function broadcastLobby(){const m=lobbyMembers();netSend({t:'lobby',m,fill:NET.fillCpu});NET.lobbyM=m;renderLobby();}
+function renderLobby(){
+  const m=NET.role==='host'?lobbyMembers():NET.lobbyM;
+  let h='';
+  for(let s=0;s<MAXP;s++){
+    const x=m.find(v=>v.slot===s);
+    const who=x?((s===NET.mySlot?'あなた':`${s+1}P`)+'（'+CHARS[x.char].name+'）'):(NET.fillCpu?'CPU（開始のときに決まります）':'あき');
+    h+=`<div><span style="color:${SLOT_COL[s]};font-weight:800">${s+1}P</span>　${who}</div>`;
+  }
+  $('lobbyList').innerHTML=h;
+  if(NET.role==='host')$('netStart').disabled=!NET.peers.some(p=>p.joined);
+}
+function buildSlots(){
+  const slots=[{slot:0,char:NET.myChar,kind:'human'}];
+  for(const p of NET.peers)if(p.joined)slots.push({slot:p.slot,char:p.char,kind:'human'});
+  if(NET.slots){for(const s of NET.slots)if(!slots.find(x=>x.slot===s.slot))slots.push({slot:s.slot,char:s.char,kind:'cpu'});}
+  else if(NET.fillCpu){
+    for(let s=1;s<MAXP;s++)if(!slots.find(x=>x.slot===s)){const pool=ORDER.filter(k=>!slots.find(x=>x.char===k));slots.push({slot:s,char:pool[Math.floor(Math.random()*pool.length)],kind:'cpu'});}
+  }
+  return slots.sort((a,b)=>a.slot-b.slot);
+}
+function hostStart(){
+  if(NET.role!=='host'||!NET.peers.some(p=>p.joined))return;
+  const slots=buildSlots();NET.slots=slots;
+  startNetBattle(slots);
+  for(const p of NET.peers)sendTo(p,{t:'start',slots,you:p.slot});
+}
+function hostTryRematch(){
+  if(NET.role!=='host'||mode==='battle'||mode==='lobby'||!NET.meReady)return;
+  if(!NET.peers.every(p=>p.ready))return;
+  hostStart();
+}
+function broadcastStatus(){
+  if(NET.role!=='host')return;
+  const n=1+NET.peers.length,r=(NET.meReady?1:0)+NET.peers.filter(p=>p.ready).length,pk=(NET.mePicking?1:0)+NET.peers.filter(p=>p.picking).length;
+  NET.st={r,n,pk};netSend({t:'status',r,n,pk});updResMsg();
+}
+/* --- 部屋に入る側 --- */
 function netJoin(code){
   netReset();NET.role='guest';NET.code=code;setLobbyBusy(true);
   lobbyMsg('部屋 '+code+' に接続しています…');
   const peer=new Peer({debug:0});NET.peer=peer;
   peer.on('open',()=>{
-    const c=peer.connect(PREFIX+code,{metadata:{type:'ctrl'},reliable:true,serialization:'json'});NET.ctrl=c;bindCtrl(c);
-    const g=peer.connect(PREFIX+code,{metadata:{type:'game'},reliable:false,serialization:'json'});NET.game=g;bindGame(g);
+    const c=peer.connect(PREFIX+code,{metadata:{type:'ctrl'},reliable:true,serialization:'json'});NET.ctrl=c;
+    c.on('data',m=>{NET.lastSeen=performance.now();guestCtrl(m);});c.on('close',()=>{if(!NET.welcomed)netFail({type:'full'});else netLost('部屋との接続が切れました。');});c.on('error',()=>netLost());
+    const g=peer.connect(PREFIX+code,{metadata:{type:'game'},reliable:false,serialization:'json'});NET.game=g;
+    g.on('data',m=>{NET.lastSeen=performance.now();guestGame(m);});
     c.on('open',()=>c.send({t:'hello',char:NET.myChar}));
   });
-  peer.on('error',err=>{if(NET.on&&err.type!=='peer-unavailable')return;netFail(err);});
-  NET.timer=setTimeout(()=>{if(!NET.on&&NET.role==='guest')netFail({type:'timeout'});},20000);
+  peer.on('error',err=>{if((NET.on||mode!=='lobby')&&err.type!=='peer-unavailable')return;netFail(err);});
+  NET.timer=setTimeout(()=>{if(NET.role==='guest'&&!NET.welcomed)netFail({type:'timeout'});},20000);
 }
-function onCtrl(m){
+function guestCtrl(m){
   if(!m||!m.t)return;
-  if(NET.role==='host'){
-    if(m.t==='hello'){NET.oppChar=CHARS[m.char]?m.char:'momo';startNetBattle();netCtrl({t:'start',h:NET.myChar,g:NET.oppChar});}
-    else if(m.t==='ready'){NET.oppChar=CHARS[m.char]?m.char:NET.oppChar;NET.oppReady=true;NET.oppPicking=false;netTryRematch();updResMsg();}
-    else if(m.t==='picking'){NET.oppPicking=true;NET.oppReady=false;updResMsg();}
-    else if(m.t==='picked'){NET.oppPicking=false;updResMsg();}
-    else if(m.t==='bye')netLost('相手が退出しました。');
-  }else{
-    if(m.t==='picked'){NET.oppPicking=false;updResMsg();}
-    if(m.t==='ready'){NET.oppChar=CHARS[m.char]?m.char:NET.oppChar;NET.oppReady=true;NET.oppPicking=false;updResMsg();}
-    else if(m.t==='picking'){NET.oppPicking=true;NET.oppReady=false;updResMsg();}
-    if(m.t==='start'){clearTimeout(NET.timer);NET.oppChar=m.h;startNetBattle();}
-    else if(m.t==='result'){if(P1&&P2){winner=m.w===1?P1:P2;showResult();}}
-    else if(m.t==='bye')netLost('相手が退出しました。');
-  }
+  if(m.t==='welcome'){clearTimeout(NET.timer);NET.welcomed=true;NET.mySlot=m.slot;lobbyMsg(`部屋 ${NET.code} に入りました。<br>部屋を作った人が「開始」を押すのを待っています…`);renderLobby();}
+  else if(m.t==='full')netFail({type:'full'});
+  else if(m.t==='lobby'){NET.lobbyM=m.m||[];NET.fillCpu=!!m.fill;if(mode==='lobby')renderLobby();}
+  else if(m.t==='start'){NET.mySlot=m.you;startNetBattle(m.slots);}
+  else if(m.t==='result'){if(FS.length&&m.pl){FS.forEach((f,i)=>f.place=m.pl[i]);winner=FS.find(f=>f.place===1)||FS[0];showResult();}}
+  else if(m.t==='status'){NET.st={r:m.r,n:m.n,pk:m.pk};updResMsg();}
+  else if(m.t==='left'){const f=FS.find(x=>x.slot===m.slot);if(f)f.kind='cpu';setInfo(`${m.slot+1}Pが退出しました（CPUが引きつぎます）`);}
+  else if(m.t==='bye')netLost('部屋を作った人が退出しました。');
 }
-function onGame(m){
-  if(!m)return;
-  if(NET.role==='host'){
-    if(m.i){const a=m.i,c=m.c||[0,0,0,0];NET.remoteI={l:!!a[0],r:!!a[1],u:!!a[2],d:!!a[3],uDom:!!a[4],dDom:!!a[5],guard:!!a[6],j:c[0],a:c[1],s:c[2],ul:c[3]||0};}
-  }else if(m.f&&NET.on){
-    if(m.e)for(const e of m.e){
-      if(e[0]==='s')playSfx(e[1]);
-      else if(e[0]==='b')burstLocal(e[1],e[2],e[3],e[4],e[5]);
-      else if(e[0]==='r')ringLocal(e[1],e[2],e[3],e[4],e[5]);
-    }
-    if(m.q>NET.lastSeq){NET.lastSeq=m.q;NET.snap=m;}
+function guestGame(m){
+  if(!m||!m.f||!NET.on)return;
+  if(m.e)for(const e of m.e){
+    if(e[0]==='s')playSfx(e[1]);
+    else if(e[0]==='b')burstLocal(e[1],e[2],e[3],e[4],e[5]);
+    else if(e[0]==='r')ringLocal(e[1],e[2],e[3],e[4],e[5]);
   }
+  if(m.q>NET.lastSeq){NET.lastSeq=m.q;NET.snap=m;}
 }
-function startNetBattle(){
-  const hc=NET.role==='host'?NET.myChar:NET.oppChar,gc=NET.role==='host'?NET.oppChar:NET.myChar;
-  P1=makeFighter(hc,330,1,false);P2=makeFighter(gc,630,-1,false);
+/* --- 共通 --- */
+function netStartPos(n){return n<=2?[330,630]:n===3?[280,480,680]:[250,410,550,710];}
+function startNetBattle(slots){
+  const xs=netStartPos(slots.length);
+  FS=slots.map((s,i)=>{
+    const host=NET.role==='host';
+    const f=makeFighter(s.char,xs[i],xs[i]<W/2?1:-1,host&&s.kind==='cpu','normal');
+    f.slot=s.slot;f.kind=s.kind;f.ctrl=s.slot===NET.mySlot?'local':(s.kind==='cpu'?'cpu':'remote');return f;
+  });
+  P1=FS[0];P2=FS[1];
   projs=[];parts=[];hitlag=0;shake=0;flash=0;bt=0;gameOverT=0;paused=false;winner=null;superFreeze=0;cutIn=null;
-  Object.assign(NET,{meReady:false,oppReady:false,oppPicking:false,on:true,ev:[],snap:null,remoteI:null,lastCnt:{j:0,a:0,s:0,u:0},myCnt:{j:0,a:0,s:0,u:0},prevLocal:emptyI(),seq:0,lastSeq:-1});
-  mode='battle';show(null);setBattleUI(true);
+  for(const p of NET.peers){p.ready=false;p.picking=false;p.remoteI=null;p.lastCnt={j:0,a:0,s:0,u:0};}
+  Object.assign(NET,{meReady:false,mePicking:false,on:true,ev:[],snap:null,myCnt:{j:0,a:0,s:0,u:0},prevLocal:emptyI(),seq:0,lastSeq:-1,st:{r:0,n:0,pk:0}});
+  netRe=false;mode='battle';show(null);setBattleUI(true);
 }
-function netRemoteInput(){
-  const r=NET.remoteI;if(!r)return emptyI();
-  const I={l:r.l,r:r.r,u:r.u,d:r.d,uDom:r.uDom,dDom:r.dDom,guard:r.guard,jump:r.j>NET.lastCnt.j,atk:r.a>NET.lastCnt.a,sp:r.s>NET.lastCnt.s,ult:r.ul>NET.lastCnt.u};
-  NET.lastCnt={j:r.j,a:r.a,s:r.s,u:r.ul};
+function netRemoteInput(slot){
+  const rec=NET.peers.find(p=>p.slot===slot),r=rec&&rec.remoteI;if(!r)return emptyI();
+  const L=rec.lastCnt;
+  const I={l:r.l,r:r.r,u:r.u,d:r.d,uDom:r.uDom,dDom:r.dDom,guard:r.guard,jump:r.j>L.j,atk:r.a>L.a,sp:r.s>L.s,ult:r.ul>L.u};
+  rec.lastCnt={j:r.j,a:r.a,s:r.s,u:r.ul};
   return I;
 }
 const r1=v=>Math.round(v*10)/10;
 function fSnap(f){return[r1(f.x),r1(f.y),f.facing,f.onGround?1:0,f.state,f.atkName,f.atkT,r1(f.dmg),f.stocks,f.inv,f.dead?1:0,f.dizzy,Math.round(f.shield),f.anim,f.squash,Math.round(f.gauge||0),f.sup?f.sup.type:0,f.sup?f.sup.t:0];}
 function netSendSnap(){
   const ev=NET.ev;NET.ev=[];
-  const g=NET.game;if(!g||!g.open||!P1)return;
-  try{g.send({q:++NET.seq,b:bt,f:[fSnap(P1),fSnap(P2)],p:projs.map(p=>[Math.round(p.x),Math.round(p.y),r1(p.rot),p.t,p.owner===P1?0:1,p.life,p.max,p.dir,p.big?1:0]),sf:superFreeze,ci:cutIn&&cutIn.f?(cutIn.f===P1?0:1):-1,sh:r1(shake),fl:Math.round(flash*100)/100,w:winner?(winner===P1?1:2):0,e:ev});}catch(_){}
+  if(!FS.length||!NET.peers.length)return;
+  const msg={q:++NET.seq,b:bt,f:FS.map(fSnap),p:projs.map(p=>[Math.round(p.x),Math.round(p.y),r1(p.rot),p.t,FS.indexOf(p.owner),p.life,p.max,p.dir,p.big?1:0]),sf:superFreeze,ci:cutIn&&cutIn.f?FS.indexOf(cutIn.f):-1,sh:r1(shake),fl:Math.round(flash*100)/100,w:winner?FS.indexOf(winner)+1:0,e:ev};
+  for(const p of NET.peers){const g=p.game;if(g&&g.open){try{g.send(msg);}catch(_){}}}
 }
 function applySnap(s){
+  if(!s.f||s.f.length!==FS.length)return;
   bt=s.b;
-  [P1,P2].forEach((f,i)=>{
+  FS.forEach((f,i)=>{
     const a=s.f[i];
     f.x=a[0];f.y=a[1];f.facing=a[2];f.onGround=!!a[3];f.state=a[4];f.atkName=a[5];f.atkT=a[6];f.dmg=a[7];f.stocks=a[8];
     f.inv=a[9];f.dead=!!a[10];f.dizzy=a[11];f.shield=a[12];f.anim=a[13];f.squash=a[14];f.gauge=a[15]||0;f.sup=a[16]?{type:a[16],t:a[17]}:null;
     f.atk=f.atkName?f.c.atk[f.atkName]:null;
   });
-  projs=s.p.map(p=>({x:p[0],y:p[1],rot:p[2],t:p[3],owner:p[4]?P2:P1,life:p[5],max:p[6],dir:p[7],big:!!p[8]}));
-  superFreeze=s.sf||0;cutIn=superFreeze>0&&s.ci>=0?{f:s.ci===0?P1:P2}:null;
-  shake=s.sh;flash=s.fl;winner=s.w?(s.w===1?P1:P2):null;
+  projs=s.p.map(p=>({x:p[0],y:p[1],rot:p[2],t:p[3],owner:FS[p[4]]||FS[0],life:p[5],max:p[6],dir:p[7],big:!!p[8]}));
+  superFreeze=s.sf||0;cutIn=superFreeze>0&&s.ci>=0?{f:FS[s.ci]}:null;
+  shake=s.sh;flash=s.fl;winner=s.w?FS[s.w-1]:null;
 }
 function guestTick(){
   const cur=playerInput(),pv=NET.prevLocal;
@@ -2137,7 +2250,20 @@ function guestTick(){
   if(NET.snap){applySnap(NET.snap);NET.snap=null;}
   updateParts();
 }
-function netLeave(){netCtrl({t:'bye'});setTimeout(netReset,150);NET.leaving=true;mode='title';P1=P2=null;setBattleUI(false);show('title');}
+// 生存確認：2秒ごとに合図を送り、10秒届かなければ切断とみなす
+setInterval(()=>{
+  if(!NET.role||NET.leaving)return;
+  const now=performance.now();
+  if(NET.role==='host'){
+    if(!NET.peers.length)return;
+    netSend({t:'ping'});
+    for(const p of [...NET.peers])if(now-p.lastSeen>10000)peerLeft(p);
+  }else if(NET.welcomed){
+    netSend({t:'ping'});
+    if(NET.lastSeen&&now-NET.lastSeen>10000)netLost('部屋との接続が切れました。');
+  }
+},2000);
+function netLeave(){netSend({t:'bye'});setTimeout(netReset,150);NET.leaving=true;mode='title';P1=P2=null;FS=[];setBattleUI(false);show('title');}
 function tryFull(){
   if(!isTouch)return;
   try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(_){}
@@ -2147,34 +2273,29 @@ function tryFull(){
 /* ===== メニュー ===== */
 const OVERLAYS=['title','select','howto','pause','result','lobby','notice','story','storySel'];
 function show(id){for(const o of OVERLAYS)$(o).classList.toggle('hidden',o!==id);}
-function goTitle(){storyMode=false;if(NET.role)netLeave();mode='title';paused=false;P1=P2=null;netMode=false;setBattleUI(false);show('title');}
-/* 再戦（ネット対戦）：2人とも準備ができたら始める */
+function goTitle(){storyMode=false;if(NET.role)netLeave();mode='title';paused=false;P1=P2=null;FS=[];netMode=false;setBattleUI(false);show('title');}
+/* 再戦（ネット対戦）：全員の準備ができたら始める */
 let netRe=false;
 function updResMsg(){
   if(!NET.on||mode==='battle')return;
-  const el=$('resMsg');
-  if(NET.meReady&&!NET.oppReady)el.textContent=NET.oppPicking?'相手がキャラを選んでいます…':'相手を待っています…';
-  else if(!NET.meReady&&NET.oppReady)el.textContent='相手は準備ができています（'+CHARS[NET.oppChar].name+'）';
-  else if(!NET.meReady&&NET.oppPicking)el.textContent='相手がキャラを選んでいます…';
-  else el.textContent='';
+  const {r,n,pk}=NET.st,el=$('resMsg');
+  if(!n){el.textContent='';return;}
+  el.textContent=`準備完了 ${r} / ${n}人`+(pk>0?`（${pk}人がキャラを選んでいます）`:'')+(NET.meReady&&r<n?'　ほかの人を待っています…':'');
 }
 function netMarkReady(){
-  NET.meReady=true;$('againBtn').disabled=true;
-  netCtrl({t:'ready',char:NET.myChar});
-  if(NET.role==='host')netTryRematch();
+  NET.meReady=true;NET.mePicking=false;$('againBtn').disabled=true;
+  if(NET.role==='host'){broadcastStatus();hostTryRematch();}
+  else netSend({t:'ready',char:NET.myChar});
   updResMsg();
 }
-function netTryRematch(){
-  if(NET.role!=='host'||!NET.meReady||!NET.oppReady||mode==='battle')return;
-  startNetBattle();netCtrl({t:'start',h:NET.myChar,g:NET.oppChar});
-}
 function openNetReselect(){
-  netRe=true;NET.meReady=false;NET.oppReady=NET.oppReady&&true;netCtrl({t:'picking'});
+  netRe=true;NET.meReady=false;NET.mePicking=true;
+  if(NET.role==='host')broadcastStatus();else netSend({t:'picking'});
   selChar=NET.myChar;document.querySelectorAll('#cards .card').forEach(x=>x.classList.toggle('on',x.dataset.c===selChar));showDesc();
   $('lvRow').classList.add('hidden');$('startBtn').textContent='決定して再戦';$('backTitle').textContent='結果にもどる';
   mode='select';show('select');
 }
-function closeNetReselect(){netRe=false;$('backTitle').textContent='もどる';mode='result';show('result');updResMsg();}
+function closeNetReselect(){netRe=false;NET.mePicking=false;$('backTitle').textContent='もどる';mode='result';show('result');$('againBtn').disabled=NET.meReady;updResMsg();}
 function openSelect(net){storyMode=false;netRe=false;$('backTitle').textContent='もどる';
   netMode=net;$('lvRow').classList.toggle('hidden',net);
   $('startBtn').textContent=net?'次へ':'たいせん開始';
@@ -2187,7 +2308,7 @@ $('toHow').onclick=()=>{ensureAC();sfx('select');show('howto');};
 $('howBack').onclick=()=>{sfx('select');show('title');};
 $('artBtn').onclick=()=>{classicArt=!classicArt;$('artBtn').textContent=classicArt?'絵：旧デザイン':'絵：新デザイン';};
 $('sndBtn').onclick=()=>{ensureAC();soundOn=!soundOn;$('sndBtn').textContent=soundOn?'音：あり':'音：なし';sfx('select');};
-$('backTitle').onclick=()=>{sfx('select');if(netRe){closeNetReselect();netCtrl({t:'picked'});return;}goTitle();};
+$('backTitle').onclick=()=>{sfx('select');if(netRe){closeNetReselect();if(NET.role==='host')broadcastStatus();else netSend({t:'picked'});return;}goTitle();};
 document.querySelectorAll('#cards .card').forEach(c=>c.onclick=()=>{
   selChar=c.dataset.c;document.querySelectorAll('#cards .card').forEach(x=>x.classList.toggle('on',x===c));showDesc();sfx('select');
 });
@@ -2203,7 +2324,7 @@ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{
 $('startBtn').onclick=()=>{
   ensureAC();sfx('select');
   if(netRe){NET.myChar=selChar;closeNetReselect();netMarkReady();return;}
-  if(netMode){NET.myChar=selChar;mode='lobby';setLobbyBusy(false);lobbyMsg('');show('lobby');return;}
+  if(netMode){NET.myChar=selChar;mode='lobby';setLobbyBusy(false);lobbyMsg('');$('lobbyHost').classList.add('hidden');$('lobbyList').innerHTML='';show('lobby');return;}
   tryFull();startBattle();
 };
 $('hostBtn').onclick=()=>{ensureAC();sfx('select');tryFull();netHost();};
@@ -2214,6 +2335,8 @@ $('joinBtn').onclick=()=>{
 };
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click();});
 $('lobbyBack').onclick=()=>{sfx('select');if(NET.role)netReset();setLobbyBusy(false);lobbyMsg('');openSelect(true);};
+$('netStart').onclick=()=>{ensureAC();sfx('select');hostStart();};
+$('fillCpu').onchange=e=>{NET.fillCpu=e.target.checked;if(NET.role==='host')broadcastLobby();};
 $('noticeOk').onclick=()=>{sfx('select');goTitle();};
 $('pauseBtn').onclick=()=>{
   if(mode!=='battle'||winner)return;
@@ -2231,7 +2354,7 @@ $('againBtn').onclick=()=>{
     else startStoryBattle();
   }else startBattle();
 };
-$('resSelect').onclick=()=>{sfx('select');if(NET.on){openNetReselect();return;}P1=P2=null;openSelect(false);};
+$('resSelect').onclick=()=>{sfx('select');if(NET.on){openNetReselect();return;}P1=P2=null;FS=[];openSelect(false);};
 $('resTitle').onclick=()=>goTitle();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='battle'&&!NET.on&&!paused&&!winner)togglePause();});
 addEventListener('resize',resize);
