@@ -32,6 +32,9 @@ button{font-family:inherit;border:none;cursor:pointer;-webkit-tap-highlight-colo
 .cdesc b{color:#fff;font-size:16px;margin-right:6px}
 .story{box-sizing:border-box;width:100%;max-width:640px;background:#2e2250;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 20px;font-size:17px;line-height:1.8;white-space:pre-line;text-align:left;flex-shrink:0}
 .stitle{font-size:24px;font-weight:900;color:#ffd45c;margin:4px 0 8px}
+.note{font-size:12px;color:#c9bfe0;line-height:1.5;max-width:660px;margin:2px 0 4px}
+.card.lock .cn{color:#9a90b8}
+.card .cl{font-size:10px;color:#ffd45c;line-height:1.2;height:12px}
 .sprog{font-size:13px;color:#c9bfe0;margin-top:4px}
 .lv{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.3);padding:7px 16px;border-radius:999px;font-size:15px;margin:3px;font-weight:700}
 .lv.on{background:#ffd45c;color:#3a2a00;border-color:#ffd45c}
@@ -82,8 +85,8 @@ h2{margin:4px 0 6px;font-size:22px}
 
 <div id="title" class="overlay">
   <div class="logo">昔話<span>ファイターズ</span></div>
-  <div class="sub">キャラ刷新版 v0.4</div>
-  <button class="big" id="toStory">ストーリー（桃太郎）</button>
+  <div class="sub">キャラ刷新版 v0.5</div>
+  <button class="big" id="toStory">ストーリー</button>
   <button class="big" id="toSelect">CPUとたいせん</button>
   <button class="big" id="toNet">ネットたいせん</button>
   <div class="row"><button class="mid" id="toHow">あそびかた</button><button class="mid" id="sndBtn">音：あり</button><button class="mid" id="artBtn">絵：新デザイン</button></div>
@@ -107,7 +110,7 @@ h2{margin:4px 0 6px;font-size:22px}
     <p><b>奥義</b>：時間・攻撃を受ける・攻撃を当てる・ガードでゲージがたまります。満タンで「奥義」ボタン（PCはIキー）を押すと、キャラごとの大技が出ます。ガードでは防げません。</p>
     <p><b>はめ対策</b>：同じ技ばかり当てると、だんだん弱くなります。続けて4回当てられると、そのあと少しのあいだ無敵になり、ぬけ出せます。</p>
     <p><b>そのほか</b>：空中でもう1回ジャンプできます。台の上で下に入れ続けると下に降ります。</p>
-    <p><b>ストーリー</b>：桃太郎で、道中の相手と順番に5回戦います。負けても、その話からやり直せます。</p>
+    <p><b>ストーリー</b>：キャラごとに全5話。負けても、その話からやり直せます。最初は5人のストーリーが遊べて、1つクリアするごとに新しいストーリーが1つ増えます。記録はこのスマホ（ブラウザ）の中に保存されるので、ブラウザの閲覧データを消すと記録も消えます。</p>
     <p><b>ネットたいせん</b>：片方が「部屋を作る」を押し、出てきた4けたのコードを相手に伝えます。相手はコードを入れて「部屋に入る」を押します。</p>
     <p><b>PC</b>：移動＝←→（A・D）／上下＝↑↓（W・S）／ジャンプ＝スペース／攻撃＝J／必殺＝K／ガード＝L／奥義＝I／一時停止＝P</p>
   </div>
@@ -131,11 +134,19 @@ h2{margin:4px 0 6px;font-size:22px}
   <button class="mid" id="quitBtn">タイトルへもどる</button>
 </div>
 
+<div id="storySel" class="overlay hidden">
+  <h2>ストーリーをえらんでください</h2>
+  <div class="cards" id="stCards"></div>
+  <div class="cdesc" id="stDesc"></div>
+  <div class="note">※ストーリーの記録は、このスマホ（ブラウザ）の中に保存されます。ブラウザの閲覧データを消すと、記録も消えます。</div>
+  <div class="row"><button class="mid" id="stSelBack">もどる</button><button class="big" id="stSelGo">このストーリーで遊ぶ</button></div>
+</div>
+
 <div id="story" class="overlay hidden">
   <div class="stitle" id="stTitle"></div>
   <div class="story" id="stText"></div>
   <div class="sprog" id="stProg"></div>
-  <div class="row"><button class="mid" id="stQuit">タイトルへ</button><button class="big" id="stGo">たたかう！</button></div>
+  <div class="row"><button class="mid" id="stQuit">タイトルへ</button><button class="mid hidden" id="stToSel">ストーリー選択へ</button><button class="big" id="stGo">たたかう！</button></div>
 </div>
 
 <div id="notice" class="overlay hidden">
@@ -365,7 +376,7 @@ function startBattle(){
 }
 function startBattleWith(pk,ek,lv,boss){
   P1=makeFighter(pk,330,1,false);P2=makeFighter(ek,630,-1,true,lv);
-  if(boss){P2.c=Object.assign({},P2.c,{name:'鬼の大将',weight:P2.c.weight*1.4});P2.boss=true;}
+  if(boss){P2.c=Object.assign({},P2.c,{name:typeof boss==='string'?boss:'鬼の大将',weight:P2.c.weight*1.4});P2.boss=true;}
   projs=[];parts=[];hitlag=0;shake=0;flash=0;bt=0;gameOverT=0;paused=false;winner=null;superFreeze=0;cutIn=null;
   mode='battle';show(null);setBattleUI(true);
 }
@@ -1760,6 +1771,7 @@ function render(){
   }
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash})`;ctx.fillRect(0,0,W,H);}
   if(mode==='select')drawPreviews();
+  if(mode==='storySel')drawStoryCards();
 }
 const ultBtn=$('bUlt');
 const cardBox=$('cards');
@@ -1784,29 +1796,207 @@ function drawPreviews(){
   });
 }
 
-/* ===== ストーリー ===== */
-const STORY=[
-  {enemy:'kappa',lv:'easy',title:'第1話　川のほとり',text:'桃から生まれた桃太郎は、鬼退治の旅に出ました。\n川をわたろうとすると、水の中から河童があらわれました！'},
-  {enemy:'tengu',lv:'easy',title:'第2話　山の天狗',text:'けわしい山道を進むと、天狗が空から舞いおりてきました。\n「この先へは通さぬぞ！」'},
-  {enemy:'benkei',lv:'normal',title:'第3話　大きな橋の上で',text:'大きな橋の上で、なぎなたを持った大男・弁慶が待ちかまえていました。\n「ここを通りたくば、わしを倒してゆけ！」'},
-  {enemy:'kintaro',lv:'normal',title:'第4話　力くらべ',text:'足柄山を通りかかると、まさかりをかついだ金太郎が言いました。\n「おいらと力くらべをしようじゃないか！」'},
-  {enemy:'oni',lv:'hard',boss:true,title:'最終話　鬼ヶ島',text:'ついに鬼ヶ島にたどり着きました。\n村の宝をうばった鬼の大将が、金棒をかまえて待っています！'}
-];
-const ENDING='鬼の大将は「まいった！」と頭を下げ、うばった宝を村に返すと約束しました。\n\n桃太郎は宝を持って、おじいさんとおばあさんの待つ村へ帰りました。\n\nめでたし、めでたし。';
-let storyMode=false,storyIdx=0,storyWon=false,storyEnd=false;
+/* ===== ストーリー（キャラごと・全19人） ===== */
+const S5=(a,b,c,d,e)=>[a,b,c,d,e];
+const STORIES={
+  momo:{title:'鬼退治の旅',stages:S5(
+    {enemy:'kappa',lv:'easy',title:'第1話　川のほとり',text:'桃から生まれた桃太郎は、鬼退治の旅に出ました。\n川をわたろうとすると、水の中から河童があらわれました！'},
+    {enemy:'tengu',lv:'easy',title:'第2話　山の天狗',text:'けわしい山道を進むと、天狗が空から舞いおりてきました。\n「この先へは通さぬぞ！」'},
+    {enemy:'benkei',lv:'normal',title:'第3話　大きな橋の上で',text:'大きな橋の上で、なぎなたを持った大男・弁慶が待ちかまえていました。\n「ここを通りたくば、わしを倒してゆけ！」'},
+    {enemy:'kintaro',lv:'normal',title:'第4話　力くらべ',text:'足柄山を通りかかると、まさかりをかついだ金太郎が言いました。\n「おいらと力くらべをしようじゃないか！」'},
+    {enemy:'oni',lv:'hard',boss:'鬼の大将',title:'最終話　鬼ヶ島',text:'ついに鬼ヶ島にたどり着きました。\n村の宝をうばった鬼の大将が、金棒をかまえて待っています！'}),
+    ending:'鬼の大将は「まいった！」と頭を下げ、うばった宝を村に返すと約束しました。\n\n桃太郎は宝を持って、おじいさんとおばあさんの待つ村へ帰りました。\n\nめでたし、めでたし。'},
+  kintaro:{title:'足柄山から都へ',stages:S5(
+    {enemy:'kappa',lv:'easy',title:'第1話　山の相撲',text:'足柄山の金太郎は、動物たちと相撲をとって育った力もち。\n今日は川から来た河童が、相撲の相手を申しこんできました。'},
+    {enemy:'issun',lv:'easy',title:'第2話　小さな旅人',text:'山をおりる道で、お椀に乗った小さな旅人に出会いました。\n「小さくても、腕には自信があるぞ！」'},
+    {enemy:'ushiwaka',lv:'normal',title:'第3話　身軽な若武者',text:'都へ向かう途中、ひらりひらりと飛びまわる若武者が勝負をいどんできました。'},
+    {enemy:'benkei',lv:'normal',title:'第4話　都の大男',text:'都に着くと、自分と同じくらい力じまんの大男が待っていました。\n「どちらが日本一の力もちか、決めようではないか！」'},
+    {enemy:'oni',lv:'hard',boss:'大江山の鬼の頭',title:'最終話　大江山',text:'立派な武士になった金太郎は、都を荒らす鬼退治をまかされました。\n大江山で、鬼の頭が待ちかまえています！'}),
+    ending:'鬼の頭を退けた金太郎は、都の人々から大喜びで迎えられました。\n\nそれからも金太郎は、力を正しいことに使う、強くてやさしい武士として活やくしました。'},
+  urashima:{title:'竜宮城への道',stages:S5(
+    {enemy:'kappa',lv:'easy',title:'第1話　浜辺のさわぎ',text:'浜辺で、子どもたちがかめをいじめていました。\nかめを助けると、今度は川から来た河童が「そのかめをよこせ」とせまってきます！'},
+    {enemy:'issun',lv:'easy',title:'第2話　海をわたる小舟',text:'かめの背中で海をわたっていると、お椀の舟に乗った小さな剣士とぶつかってしまいました。'},
+    {enemy:'alice',lv:'normal',title:'第3話　ふしぎな迷子',text:'海の底で、ふしぎな国から迷いこんだという女の子に出会いました。\n「ここはどこ？あなたはだあれ？」'},
+    {enemy:'tengu',lv:'normal',title:'第4話　嵐を呼ぶもの',text:'竜宮城を目の前に、大きな嵐が起こりました。\n嵐の中から、羽うちわを持った天狗があらわれます！'},
+    {enemy:'kappa',lv:'hard',boss:'河童の親分',title:'最終話　竜宮城の門',text:'竜宮城の門の前に、河童たちの親分が立ちふさがりました。\n「竜宮城の宝は、わしらがいただく！」'}),
+    ending:'河童の親分を追いはらった浦島太郎は、乙姫さまから大歓迎を受けました。\n\nおみやげに玉手箱をもらいましたが、「決して開けてはいけませんよ」と言われたのでした。'},
+  issun:{title:'小さな侍の大冒険',stages:S5(
+    {enemy:'kappa',lv:'easy',title:'第1話　川をくだる',text:'お椀の舟に乗り、はしのかいをこいで都へ向かう一寸法師。\n川の中から、河童がお椀をひっくり返そうとします！'},
+    {enemy:'ushiwaka',lv:'easy',title:'第2話　都の若武者',text:'都に着くと、身軽な若武者が「小さな侍とは珍しい。腕だめしをしよう」と声をかけてきました。'},
+    {enemy:'ninja',lv:'normal',title:'第3話　屋敷の影',text:'お屋敷につかえることになった一寸法師。\nある夜、屋根の上をあやしい影が走っていきました。'},
+    {enemy:'benkei',lv:'normal',title:'第4話　お寺への道',text:'お姫さまのお供でお寺へ向かう途中、大きななぎなたを持った大男が道をふさぎました。'},
+    {enemy:'oni',lv:'hard',boss:'大鬼',title:'最終話　鬼があらわれた！',text:'帰り道、お姫さまをさらおうと大鬼があらわれました。\n小さな体で、大きな鬼に立ち向かいます！'}),
+    ending:'大鬼はたまらず逃げだし、打ち出の小づちを落としていきました。\n\n小づちをふると、一寸法師の体はみるみる大きくなり、立派な若者になりました。\n\nめでたし、めでたし。'},
+  kaguya:{title:'月への帰り道',stages:S5(
+    {enemy:'musashi',lv:'easy',title:'第1話　一人目の求婚者',text:'美しいかぐや姫のうわさを聞き、腕じまんの求婚者たちが次々とやってきました。\n「腕くらべで勝ったら、話を聞きましょう」'},
+    {enemy:'robin',lv:'easy',title:'第2話　遠い国の弓の名手',text:'遠い国から来たという弓の名手が、自信たっぷりにあらわれました。'},
+    {enemy:'musketeer',lv:'normal',title:'第3話　海をこえた剣士',text:'今度は、羽根のついた帽子の剣士が、ていねいにおじぎをして剣をぬきました。'},
+    {enemy:'arthur',lv:'normal',title:'第4話　王さまの求婚',text:'最後にあらわれたのは、王冠をかぶった王さまでした。\n「わが国の王妃になっていただきたい」'},
+    {enemy:'kaguya',lv:'hard',boss:'月の使者',title:'最終話　満月の夜',text:'満月の夜、月から迎えの使者がおりてきました。\n「さあ、月へ帰る時が来ました」'}),
+    ending:'かぐや姫は使者に、育ててくれたおじいさんとおばあさんへの感謝を伝える時間をもらいました。\n\nそして手紙を残し、光につつまれて、静かに月へ帰っていきました。'},
+  oni:{title:'鬼ヶ島をまもれ',stages:S5(
+    {enemy:'issun',lv:'easy',title:'第1話　小さな侵入者',text:'鬼ヶ島にのんびり暮らす鬼のもとへ、お椀の舟で小さな侍がやってきました。'},
+    {enemy:'kappa',lv:'easy',title:'第2話　浜辺の河童',text:'島の浜辺で、河童たちがきゅうりを勝手に食べています。\n「こらー！それは鬼の畑のきゅうりだぞ！」'},
+    {enemy:'kintaro',lv:'normal',title:'第3話　力じまん現る',text:'まさかりをかついだ力じまんの子どもが、島に乗りこんできました。'},
+    {enemy:'ushiwaka',lv:'normal',title:'第4話　ひらりとかわす者',text:'今度は、どんな攻撃もひらりとかわす身軽な若武者です。'},
+    {enemy:'momo',lv:'hard',boss:'日本一の桃太郎',title:'最終話　桃太郎、来る',text:'ついに「日本一」ののぼりをかかげた桃太郎が、鬼ヶ島にやってきました！'}),
+    ending:'激しい戦いのあと、鬼と桃太郎はおたがいの強さを認め合いました。\n\n「もう村から何もうばわない」と約束した鬼は、それから島で畑をたがやし、静かに暮らしましたとさ。'},
+  kappa:{title:'川の主になる',stages:S5(
+    {enemy:'urashima',lv:'easy',title:'第1話　釣り人',text:'いたずら好きの河童は、川で釣りをしている若者の糸を引っぱってしまいました。'},
+    {enemy:'issun',lv:'easy',title:'第2話　お椀の舟',text:'川をくだってきたお椀の舟。のぞいてみると、小さな侍が乗っていました。'},
+    {enemy:'tengu',lv:'normal',title:'第3話　山からの風',text:'川の水を、山の天狗が大風で吹き飛ばしてしまいました。\n「川があふれたらどうするんだ！」'},
+    {enemy:'ninja',lv:'normal',title:'第4話　水の上を走る者',text:'夜の川を、水の上を走るようにかけぬける黒い影がありました。'},
+    {enemy:'oni',lv:'hard',boss:'川を荒らす大鬼',title:'最終話　川の危機',text:'大鬼が川の水をせき止めて、魚たちが困っています！\n川の仲間を守るため、河童が立ち上がりました。'}),
+    ending:'大鬼を追いはらい、川には再びきれいな水が流れはじめました。\n\n魚や動物たちから「川の主」とよばれるようになった河童は、少しだけいたずらをひかえるようになったそうです。'},
+  tengu:{title:'鞍馬山の修行',stages:S5(
+    {enemy:'ushiwaka',lv:'easy',title:'第1話　弟子の腕だめし',text:'山奥で、天狗は一人の少年に剣を教えていました。\n今日は修行の成果を見る日です。'},
+    {enemy:'ninja',lv:'easy',title:'第2話　山に忍びこむ者',text:'修行の山に、黒い装束の者が忍びこんできました。'},
+    {enemy:'benkei',lv:'normal',title:'第3話　山寺の荒法師',text:'山のふもとの寺に、力まかせに暴れる大男がいると聞き、天狗は様子を見に行きました。'},
+    {enemy:'musashi',lv:'normal',title:'第4話　二刀の剣士',text:'天狗のうわさを聞きつけ、二本の刀を持った剣士が山に登ってきました。'},
+    {enemy:'tengu',lv:'hard',boss:'大天狗',title:'最終話　大天狗の試し',text:'すべての天狗をたばねる大天狗が、最後の試しを言いわたしました。\n「わしに勝てば、一人前と認めよう」'}),
+    ending:'大天狗に認められた天狗は、山の守り神として、修行に来る者たちを見守ることになりました。\n\n今でも山で強い風が吹くのは、天狗が見回りをしているからだと言われています。'},
+  ushiwaka:{title:'五条大橋の出会い',stages:S5(
+    {enemy:'tengu',lv:'easy',title:'第1話　山での修行',text:'山奥のお寺で育った牛若丸は、夜になると天狗に剣を習っていました。'},
+    {enemy:'kappa',lv:'easy',title:'第2話　川辺の腕だめし',text:'修行の帰り道、川辺で河童が勝負をいどんできました。'},
+    {enemy:'ninja',lv:'normal',title:'第3話　夜の都',text:'都に出た牛若丸。夜の町で、あやしい影に後をつけられていることに気づきました。'},
+    {enemy:'kintaro',lv:'normal',title:'第4話　力の勝負',text:'力じまんの若者が「身軽なだけでは勝てないぞ」と言ってきました。'},
+    {enemy:'benkei',lv:'hard',boss:'五条大橋の弁慶',title:'最終話　五条大橋',text:'満月の夜、五条大橋に、千本の刀を集めているという大男があらわれました。\n「その腰の刀を置いていけ！」'}),
+    ending:'欄干から欄干へひらりと飛びうつる牛若丸に、弁慶はとうとう降参しました。\n\n「あなたについていきます」。こうして弁慶は、牛若丸の一番の家来になったのでした。'},
+  benkei:{title:'千本の刀',stages:S5(
+    {enemy:'ninja',lv:'easy',title:'第1話　一本目の刀',text:'「千本の刀を集める」と心に決めた弁慶。\n最初の相手は、夜道をいそぐ黒装束の男でした。'},
+    {enemy:'kintaro',lv:'easy',title:'第2話　まさかりの若者',text:'まさかりをかついだ若者が、刀の代わりにまさかりで勝負だと言いだしました。'},
+    {enemy:'musashi',lv:'normal',title:'第3話　二本差しの剣士',text:'刀を二本も持っている剣士がやってきました。\n「一度に二本とは、ありがたい！」'},
+    {enemy:'musketeer',lv:'normal',title:'第4話　異国の剣',text:'見たことのない細い剣を持った、異国の剣士があらわれました。'},
+    {enemy:'ushiwaka',lv:'hard',boss:'五条大橋の若武者',title:'最終話　千本目',text:'いよいよ千本目。\n五条大橋に、笛を吹きながら小柄な若武者が歩いてきました。'}),
+    ending:'どれだけなぎなたを振っても、若武者にはかすりもしません。\n\n「これほどの人がいたとは」。弁慶は刀集めをやめ、この若武者に一生つかえることを決めたのでした。'},
+  musashi:{title:'武者修行の旅',stages:S5(
+    {enemy:'ninja',lv:'easy',title:'第1話　山道の待ちぶせ',text:'強さを求めて旅に出た剣士・武蔵。\n山道で、木の上から何者かが襲いかかってきました。'},
+    {enemy:'kappa',lv:'easy',title:'第2話　渡し場にて',text:'川の渡し場で、河童が「わしに勝ったら舟に乗せてやる」と言いました。'},
+    {enemy:'benkei',lv:'normal',title:'第3話　荒法師',text:'寺の門前で、なぎなたを持った大男が腕だめしの相手を探していました。'},
+    {enemy:'arthur',lv:'normal',title:'第4話　異国の騎士',text:'港町で、遠い国から来たという王冠の騎士と出会いました。\n言葉は通じなくても、剣で語り合えそうです。'},
+    {enemy:'musashi',lv:'hard',boss:'巌流島の剣豪',title:'最終話　巌流島',text:'小さな島で、長い刀を持つ剣豪との決闘の日がやってきました。\n約束の時間に、武蔵はわざと遅れて舟をこぎだしました。'}),
+    ending:'決闘を終えた武蔵は、勝つことだけが剣の道ではないと気づきました。\n\nそれから武蔵は筆をとり、絵や書、そして剣の心を書き残していったのでした。'},
+  ninja:{title:'秘密の巻物',stages:S5(
+    {enemy:'kappa',lv:'easy',title:'第1話　水の中の修行',text:'忍者の里で、水の中にひそむ修行をしていると、河童に見つかってしまいました。'},
+    {enemy:'tengu',lv:'easy',title:'第2話　山の見張り',text:'里の宝「秘密の巻物」が盗まれました！\n手がかりを追って山に入ると、天狗が見張っていました。'},
+    {enemy:'holmes',lv:'normal',title:'第3話　異国の探偵',text:'巻物のゆくえを追っていると、パイプをくわえた異国の探偵も同じものを探していました。'},
+    {enemy:'robin',lv:'normal',title:'第4話　森の弓',text:'森の中で、どこからともなく矢が飛んできました。\n弓の名手が、行く手をふさいでいます。'},
+    {enemy:'ninja',lv:'hard',boss:'影の頭領',title:'最終話　影の頭領',text:'巻物を盗んだのは、里をぬけた「影の頭領」でした。\n同じ技を使う相手との、最後の勝負です！'}),
+    ending:'取りもどした巻物には、ただ一言「忍耐」と書かれていました。\n\n本当の秘密は技ではなく心にある――忍者は巻物を里に返し、また静かに影の中へ消えていきました。'},
+  robin:{title:'シャーウッドの森',stages:S5(
+    {enemy:'musketeer',lv:'easy',title:'第1話　森の入口',text:'森に住む弓の名手ロビン。\n今日も森の入口で、旅の剣士が腕だめしの相手を探していました。'},
+    {enemy:'alice',lv:'easy',title:'第2話　迷子の女の子',text:'森の中で、うさぎを追いかけてきたという女の子が迷っていました。\nでも、なぜか勝負をすることに……。'},
+    {enemy:'holmes',lv:'normal',title:'第3話　追ってきた探偵',text:'「あなたが森のぬすっとですね」。\nパイプをくわえた探偵が、ロビンを追ってきました。'},
+    {enemy:'heracles',lv:'normal',title:'第4話　橋の上の大男',text:'丸太の橋の上で、大男とはちあわせ。\nどちらも道をゆずりません！'},
+    {enemy:'arthur',lv:'hard',boss:'森を訪れた王',title:'最終話　王の試し',text:'ある日、森に変装した王さまがやってきました。\n「そなたの弓の腕、見せてもらおう」'}),
+    ending:'ロビンの弓の腕と、まずしい人々を助ける心を知った王さまは、ロビンを許しました。\n\n森には、今日も楽しげな笑い声がひびいています。'},
+  arthur:{title:'円卓の騎士たち',stages:S5(
+    {enemy:'robin',lv:'easy',title:'第1話　森の弓兵',text:'石から聖剣をぬいた若き王。\n国を見て回る旅の途中、森で弓の名手に出会いました。'},
+    {enemy:'musketeer',lv:'easy',title:'第2話　海の向こうの剣士',text:'海の向こうから来た剣士が、「王の剣の腕を見たい」と申しこんできました。'},
+    {enemy:'dracula',lv:'normal',title:'第3話　霧の城',text:'霧の深い夜、古い城に住む伯爵が、王を城へとまねきました。\nどうも様子がおかしいようです。'},
+    {enemy:'heracles',lv:'normal',title:'第4話　怪力の英雄',text:'はるか南の国から、怪力の英雄が旅をしてきました。\n「騎士の国の王と、力くらべがしたい」'},
+    {enemy:'oni',lv:'hard',boss:'湖の巨人',title:'最終話　湖のほとり',text:'聖なる湖のほとりで、巨人が暴れていると知らせが入りました。\n王は聖剣を手に向かいます！'}),
+    ending:'巨人をしずめた王のもとには、勇気ある騎士たちが次々と集まってきました。\n\n身分の上下なく話し合えるようにと、王は大きな丸いテーブルを作らせたのでした。'},
+  holmes:{title:'霧の街の事件簿',stages:S5(
+    {enemy:'ninja',lv:'easy',title:'第1話　屋根の上の影',text:'霧の街で、屋根から屋根へと飛びうつる黒い影が目撃されました。\n名探偵の出番です。'},
+    {enemy:'musketeer',lv:'easy',title:'第2話　消えた首飾り',text:'貴婦人の首飾りが消えました。\n容疑者の剣士は「わたしは無実だ！」と剣をぬきました。'},
+    {enemy:'alice',lv:'normal',title:'第3話　ふしぎな証言',text:'事件を見ていたという女の子の話は、どれもふしぎなことばかり。\n本当のことを話してもらうには……。'},
+    {enemy:'robin',lv:'normal',title:'第4話　森のぬすっと',text:'事件の手がかりは森へ続いていました。\nそこにいたのは、弓を持ったぬすっとでした。'},
+    {enemy:'dracula',lv:'hard',boss:'霧の夜の怪人',title:'最終話　すべての黒幕',text:'すべての事件の裏にいたのは、霧の夜にだけあらわれる怪人でした。\n「さて、推理の時間だ」。探偵は静かにステッキをかまえました。'}),
+    ending:'怪人のたくらみをすべて見ぬいた探偵は、事件を見事に解決しました。\n\n下宿にもどった探偵は、いつものようにバイオリンをひきながら、次の依頼を待つのでした。'},
+  musketeer:{title:'みんなは一人のために',stages:S5(
+    {enemy:'robin',lv:'easy',title:'第1話　旅立ち',text:'剣士になる夢を持って都へ向かう若者。\n途中の森で、弓の名手にからかわれてしまいました。'},
+    {enemy:'holmes',lv:'easy',title:'第2話　つきまとう探偵',text:'都に着くと、なぜか探偵に「あやしい」とつけ回されます。'},
+    {enemy:'ninja',lv:'normal',title:'第3話　夜の刺客',text:'王妃さまの大切な首飾りを取りもどす役目を受けた夜、黒装束の刺客がおそってきました。'},
+    {enemy:'arthur',lv:'normal',title:'第4話　海の向こうの王',text:'首飾りは海の向こうの国にありました。\n王冠をかぶった王が「力を見せよ」と言います。'},
+    {enemy:'musketeer',lv:'hard',boss:'枢機卿の剣士',title:'最終話　都への帰り道',text:'首飾りを持って急いで帰る道に、最強の剣士が立ちはだかりました。\n仲間が「行け！」と背中をおします。'}),
+    ending:'舞踏会にぎりぎり間に合い、王妃さまの名誉は守られました。\n\n「一人はみんなのために、みんなは一人のために」。仲間たちと剣をかかげ、若者は正式に剣士の仲間入りをしたのでした。'},
+  alice:{title:'ふしぎの国の冒険',stages:S5(
+    {enemy:'kappa',lv:'easy',title:'第1話　穴の底',text:'白いうさぎを追いかけて穴に落ちたアリス。\n底には、頭にお皿をのせたふしぎな生き物がいました。'},
+    {enemy:'issun',lv:'easy',title:'第2話　小さくなる薬',text:'「わたしをお飲み」と書かれたびんを飲むと、体がちぢんでしまいました。\nそこへ、自分と同じくらい小さな侍があらわれて……。'},
+    {enemy:'tengu',lv:'normal',title:'第3話　お茶会の客',text:'終わらないお茶会に、鼻の長いお客さんがまざっていました。\n「席を取ったのはわしが先だ！」'},
+    {enemy:'dracula',lv:'normal',title:'第4話　夜の森',text:'夜の森で、マントの伯爵が「おじょうさん、道に迷ったのかい」と近づいてきました。'},
+    {enemy:'alice',lv:'hard',boss:'鏡の国のアリス',title:'最終話　鏡の向こう',text:'大きな鏡をのぞきこむと、鏡の中の自分が勝手に動きだしました！\n「わたしが本物よ」'}),
+    ending:'鏡の中の自分と握手をしたとたん、まわりがぐるぐる回りだし……。\n\n気がつくと、アリスは木かげで目をさましました。「ぜんぶ、夢だったのかしら？」'},
+  heracles:{title:'十二の試練',stages:S5(
+    {enemy:'oni',lv:'easy',title:'第1話　森の怪物',text:'怪力の英雄ヘラクレスに、神さまから試練があたえられました。\n最初の相手は、森で暴れる怪物です。'},
+    {enemy:'kappa',lv:'easy',title:'第2話　沼にひそむもの',text:'次の試練は、沼にひそむふしぎな生き物を退治すること。'},
+    {enemy:'tengu',lv:'normal',title:'第3話　空からの襲撃',text:'空を飛びまわり、羽根で嵐を起こす者が、人々を困らせていました。'},
+    {enemy:'benkei',lv:'normal',title:'第4話　東から来た大男',text:'はるか東の国から、なぎなたを持った大男が力くらべにやってきました。'},
+    {enemy:'oni',lv:'hard',boss:'冥界の番人',title:'最終話　冥界の門',text:'最後の試練は、冥界の門を守る番人に勝つこと。\nヘラクレスは、こん棒をにぎりしめました。'}),
+    ending:'すべての試練を乗りこえたヘラクレスは、神々からも認められる英雄となりました。\n\n夜空を見上げると、ヘラクレスの姿が星座となって、今も輝いているそうです。'},
+  dracula:{title:'夜の城の主',stages:S5(
+    {enemy:'robin',lv:'easy',title:'第1話　城に来た旅人',text:'山の上の古い城に住む伯爵。\nめずらしく、弓を持った旅人がたずねてきました。'},
+    {enemy:'ninja',lv:'easy',title:'第2話　夜にまぎれる者',text:'夜こそ自分の時間。ところが、同じく夜にまぎれる黒装束の者があらわれました。'},
+    {enemy:'arthur',lv:'normal',title:'第3話　聖剣の王',text:'光かがやく剣を持った王が、城に乗りこんできました。\n「その光は、ちと苦手だ……」'},
+    {enemy:'musketeer',lv:'normal',title:'第4話　銀の剣',text:'銀の剣を持った剣士が、伯爵の正体をあばこうとしています。'},
+    {enemy:'holmes',lv:'hard',boss:'吸血鬼ハンター',title:'最終話　夜明け前',text:'伯爵を追い続けてきた、ステッキの探偵があらわれました。\n夜明けまで、あと少しです！'}),
+    ending:'夜明けの光が差しこむ直前、伯爵はマントをひるがえして姿を消しました。\n\n城にはだれもいなくなりましたが、満月の夜になると、どこからかコウモリの羽音が聞こえるそうです……。'}
+};
+const STORY_ORDER=['momo','kintaro','urashima','issun','kaguya','oni','kappa','tengu','ushiwaka','benkei','musashi','ninja','robin','arthur','holmes','musketeer','alice','heracles','dracula'];
+const STORY_KEY='mukashi-fighters-story-v1';
+function loadProg(){let p=null;try{p=JSON.parse(localStorage.getItem(STORY_KEY)||'null');}catch(_){}
+  if(!p||typeof p!=='object')p={};const u=Number(p.unlocked);
+  return{unlocked:Number.isFinite(u)?clamp(Math.round(u),5,STORY_ORDER.length):5,cleared:Array.isArray(p.cleared)?p.cleared.filter(k=>STORIES[k]):[]};}
+function saveProg(){try{localStorage.setItem(STORY_KEY,JSON.stringify(prog));}catch(_){}}
+let prog=loadProg();
+
+let storyMode=false,storyIdx=0,storyWon=false,storyEnd=false,storyChar='momo',stSel='momo';
+const stCardBox=$('stCards');
+STORY_ORDER.forEach(k=>{const d=document.createElement('div');d.className='card';d.dataset.c=k;
+  d.innerHTML='<canvas width="180" height="180"></canvas><div class="cn"></div><div class="cl"></div>';stCardBox.appendChild(d);
+  d.onclick=()=>{stSel=k;sfx('select');refreshStorySel();};});
+const stCanvases=[...stCardBox.querySelectorAll('canvas')];
+function isUnlocked(k){return STORY_ORDER.indexOf(k)<prog.unlocked;}
+function refreshStorySel(){
+  stCardBox.querySelectorAll('.card').forEach(d=>{const k=d.dataset.c,u=isUnlocked(k);
+    d.classList.toggle('on',k===stSel);d.classList.toggle('lock',!u);
+    d.querySelector('.cn').textContent=u?(CHARS[k].short||CHARS[k].name):'？？？';
+    d.querySelector('.cl').textContent=prog.cleared.includes(k)?'★クリア':(u?'':'🔒');});
+  const el=$('stDesc');el.innerHTML='<b></b><span></span>';
+  if(isUnlocked(stSel)){el.querySelector('b').textContent=CHARS[stSel].name;el.querySelector('span').textContent=`「${STORIES[stSel].title}」${prog.cleared.includes(stSel)?'（クリア済み）':''}`;}
+  else{const n=STORY_ORDER.indexOf(stSel)-prog.unlocked+1;el.querySelector('b').textContent='？？？';el.querySelector('span').textContent=`まだ遊べません。ほかのストーリーをあと${n}つクリアすると遊べます`;}
+  $('stSelGo').disabled=!isUnlocked(stSel);
+  stCanvases.forEach(c=>c.dataset.drawn='');
+}
+function drawStoryCards(){
+  stCanvases.forEach(cv2=>{
+    const key=cv2.parentElement.dataset.c,sel=key===stSel,u=isUnlocked(key);
+    if(!sel&&cv2.dataset.drawn==='1')return;cv2.dataset.drawn='1';
+    const c=CHARS[key],g=cv2.getContext('2d');
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,cv2.width,cv2.height);
+    const sc=Math.min(1.5,140/(c.h+30));g.save();g.translate(80,168);g.scale(sc,sc);
+    renderChar(g,key,{t:sel&&u?bgT:0,arm:{a:-0.5},run:false,air:false,hurt:false,dizzy:false,phase:0,bob:sel&&u?Math.sin(bgT*0.07):0});
+    g.restore();
+    if(!u){g.globalCompositeOperation='source-atop';g.fillStyle='#241a3a';g.fillRect(0,0,cv2.width,cv2.height);g.globalCompositeOperation='source-over';}
+  });
+}
+function openStorySel(){
+  storyMode=false;mode='storySel';setBattleUI(false);
+  if(!isUnlocked(stSel))stSel=STORY_ORDER[0];
+  refreshStorySel();show('storySel');
+}
 function showStory(){
   mode='story';setBattleUI(false);storyEnd=false;
-  const st=STORY[storyIdx];
+  const st=STORIES[storyChar].stages[storyIdx];
   $('stTitle').textContent=st.title;$('stText').textContent=st.text;
-  $('stProg').textContent=`${storyIdx+1} / ${STORY.length}　あいて：${st.boss?'鬼の大将':CHARS[st.enemy].name}`;
-  $('stGo').textContent='たたかう！';$('stGo').classList.remove('hidden');
+  $('stProg').textContent=`${CHARS[storyChar].name}「${STORIES[storyChar].title}」　${storyIdx+1} / ${STORIES[storyChar].stages.length}　あいて：${st.boss||CHARS[st.enemy].name}`;
+  $('stGo').textContent='たたかう！';$('stGo').classList.remove('hidden');$('stToSel').classList.add('hidden');
   show('story');
 }
 function showEnding(){
   mode='story';setBattleUI(false);storyEnd=true;
-  $('stTitle').textContent='めでたし、めでたし';$('stText').textContent=ENDING;$('stProg').textContent='ストーリークリア！おめでとうございます';
-  $('stGo').classList.add('hidden');show('story');
+  let msg='ストーリークリア！おめでとうございます';
+  if(!prog.cleared.includes(storyChar)){
+    prog.cleared.push(storyChar);
+    if(prog.unlocked<STORY_ORDER.length){prog.unlocked++;const nk=STORY_ORDER[prog.unlocked-1];msg+=`\n新しいストーリー「${CHARS[nk].name}」が遊べるようになりました！`;}
+    saveProg();
+  }
+  $('stTitle').textContent=`${CHARS[storyChar].name}「${STORIES[storyChar].title}」おしまい`;$('stText').textContent=STORIES[storyChar].ending;
+  $('stProg').textContent=msg;$('stProg').style.whiteSpace='pre-line';
+  $('stGo').classList.add('hidden');$('stToSel').classList.remove('hidden');show('story');
 }
+function startStoryBattle(){const st=STORIES[storyChar].stages[storyIdx];startBattleWith(storyChar,st.enemy,st.lv,st.boss||false);}
 
 /* ===== ネット対戦 ===== */
 const PREFIX='mukashi-fighters-v1-';
@@ -1955,7 +2145,7 @@ function tryFull(){
 }
 
 /* ===== メニュー ===== */
-const OVERLAYS=['title','select','howto','pause','result','lobby','notice','story'];
+const OVERLAYS=['title','select','howto','pause','result','lobby','notice','story','storySel'];
 function show(id){for(const o of OVERLAYS)$(o).classList.toggle('hidden',o!==id);}
 function goTitle(){storyMode=false;if(NET.role)netLeave();mode='title';paused=false;P1=P2=null;netMode=false;setBattleUI(false);show('title');}
 /* 再戦（ネット対戦）：2人とも準備ができたら始める */
@@ -1980,7 +2170,7 @@ function netTryRematch(){
 }
 function openNetReselect(){
   netRe=true;NET.meReady=false;NET.oppReady=NET.oppReady&&true;netCtrl({t:'picking'});
-  selChar=NET.myChar;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('on',x.dataset.c===selChar));showDesc();
+  selChar=NET.myChar;document.querySelectorAll('#cards .card').forEach(x=>x.classList.toggle('on',x.dataset.c===selChar));showDesc();
   $('lvRow').classList.add('hidden');$('startBtn').textContent='決定して再戦';$('backTitle').textContent='結果にもどる';
   mode='select';show('select');
 }
@@ -1998,11 +2188,14 @@ $('howBack').onclick=()=>{sfx('select');show('title');};
 $('artBtn').onclick=()=>{classicArt=!classicArt;$('artBtn').textContent=classicArt?'絵：旧デザイン':'絵：新デザイン';};
 $('sndBtn').onclick=()=>{ensureAC();soundOn=!soundOn;$('sndBtn').textContent=soundOn?'音：あり':'音：なし';sfx('select');};
 $('backTitle').onclick=()=>{sfx('select');if(netRe){closeNetReselect();netCtrl({t:'picked'});return;}goTitle();};
-document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
-  selChar=c.dataset.c;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('on',x===c));showDesc();sfx('select');
+document.querySelectorAll('#cards .card').forEach(c=>c.onclick=()=>{
+  selChar=c.dataset.c;document.querySelectorAll('#cards .card').forEach(x=>x.classList.toggle('on',x===c));showDesc();sfx('select');
 });
-$('toStory').onclick=()=>{ensureAC();sfx('select');storyMode=true;storyIdx=0;showStory();};
-$('stGo').onclick=()=>{ensureAC();sfx('select');tryFull();const st=STORY[storyIdx];startBattleWith('momo',st.enemy,st.lv,!!st.boss);};
+$('toStory').onclick=()=>{ensureAC();sfx('select');openStorySel();};
+$('stSelBack').onclick=()=>{sfx('select');goTitle();};
+$('stSelGo').onclick=()=>{if(!isUnlocked(stSel))return;ensureAC();sfx('select');storyChar=stSel;storyMode=true;storyIdx=0;showStory();};
+$('stToSel').onclick=()=>{sfx('select');openStorySel();};
+$('stGo').onclick=()=>{ensureAC();sfx('select');tryFull();startStoryBattle();};
 $('stQuit').onclick=()=>{sfx('select');goTitle();};
 document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{
   selLevel=b.dataset.l;document.querySelectorAll('.lv').forEach(x=>x.classList.toggle('on',x===b));sfx('select');
@@ -2034,8 +2227,8 @@ $('againBtn').onclick=()=>{
   if(NET.role){
     if(!NET.meReady)netMarkReady();
   }else if(storyMode){
-    if(storyWon){storyIdx++;if(storyIdx>=STORY.length)showEnding();else showStory();}
-    else{const st=STORY[storyIdx];startBattleWith('momo',st.enemy,st.lv,!!st.boss);}
+    if(storyWon){storyIdx++;if(storyIdx>=STORIES[storyChar].stages.length)showEnding();else showStory();}
+    else startStoryBattle();
   }else startBattle();
 };
 $('resSelect').onclick=()=>{sfx('select');if(NET.on){openNetReselect();return;}P1=P2=null;openSelect(false);};
