@@ -77,7 +77,7 @@ h2{margin:4px 0 6px;font-size:22px}
 
 <div id="title" class="overlay">
   <div class="logo">昔話<span>ファイターズ</span></div>
-  <div class="sub">キャラ刷新版 v0.2</div>
+  <div class="sub">キャラ刷新版 v0.3</div>
   <button class="big" id="toStory">ストーリー（桃太郎）</button>
   <button class="big" id="toSelect">CPUとたいせん</button>
   <button class="big" id="toNet">ネットたいせん</button>
@@ -138,6 +138,7 @@ h2{margin:4px 0 6px;font-size:22px}
 
 <div id="result" class="overlay hidden">
   <div class="res" id="resText">勝ち！</div>
+  <div class="msg" id="resMsg"></div>
   <button class="big" id="againBtn">もういちど</button>
   <div class="row"><button class="mid" id="resSelect">キャラをえらびなおす</button><button class="mid" id="resTitle">タイトルへ</button></div>
 </div>
@@ -640,16 +641,18 @@ function showResult(){
     if(NET.role==='host')netCtrl({t:'result',w:winner===P1?1:2});
     const me=NET.role==='host'?P1:P2;
     $('resText').textContent=winner===me?'あなたの勝ち！':'相手の勝ち…';
-    $('resSelect').classList.add('hidden');$('resTitle').textContent='退出する';
+    NET.meReady=false;NET.oppReady=false;NET.oppPicking=false;netRe=false;updResMsg();
+    $('againBtn').textContent='同じキャラで再戦';$('againBtn').disabled=false;
+    $('resSelect').classList.remove('hidden');$('resSelect').textContent='キャラを変えて再戦';$('resTitle').textContent='退出する';
   }else if(storyMode){
     const won=winner===P1;storyWon=won;
-    $('resText').textContent=won?'勝ち！':'まけてしまった…';
+    $('resText').textContent=won?'勝ち！':'まけてしまった…';$('resMsg').textContent='';$('againBtn').disabled=false;
     $('againBtn').textContent=won?'つぎへすすむ':'もういちど挑戦';
     $('resSelect').classList.add('hidden');$('resTitle').textContent='タイトルへ';
   }else{
-    $('againBtn').textContent='もういちど';
+    $('againBtn').textContent='もういちど';$('againBtn').disabled=false;$('resMsg').textContent='';
     $('resText').textContent=winner===P1?'あなたの勝ち！':'CPUの勝ち…';
-    $('resSelect').classList.remove('hidden');$('resTitle').textContent='タイトルへ';
+    $('resSelect').classList.remove('hidden');$('resSelect').textContent='キャラをえらびなおす';$('resTitle').textContent='タイトルへ';
   }
   show('result');
 }
@@ -1648,9 +1651,14 @@ function onCtrl(m){
   if(!m||!m.t)return;
   if(NET.role==='host'){
     if(m.t==='hello'){NET.oppChar=CHARS[m.char]?m.char:'momo';startNetBattle();netCtrl({t:'start',h:NET.myChar,g:NET.oppChar});}
-    else if(m.t==='again'&&mode==='result'){startNetBattle();netCtrl({t:'start',h:NET.myChar,g:NET.oppChar});}
+    else if(m.t==='ready'){NET.oppChar=CHARS[m.char]?m.char:NET.oppChar;NET.oppReady=true;NET.oppPicking=false;netTryRematch();updResMsg();}
+    else if(m.t==='picking'){NET.oppPicking=true;NET.oppReady=false;updResMsg();}
+    else if(m.t==='picked'){NET.oppPicking=false;updResMsg();}
     else if(m.t==='bye')netLost('相手が退出しました。');
   }else{
+    if(m.t==='picked'){NET.oppPicking=false;updResMsg();}
+    if(m.t==='ready'){NET.oppChar=CHARS[m.char]?m.char:NET.oppChar;NET.oppReady=true;NET.oppPicking=false;updResMsg();}
+    else if(m.t==='picking'){NET.oppPicking=true;NET.oppReady=false;updResMsg();}
     if(m.t==='start'){clearTimeout(NET.timer);NET.oppChar=m.h;startNetBattle();}
     else if(m.t==='result'){if(P1&&P2){winner=m.w===1?P1:P2;showResult();}}
     else if(m.t==='bye')netLost('相手が退出しました。');
@@ -1673,7 +1681,7 @@ function startNetBattle(){
   const hc=NET.role==='host'?NET.myChar:NET.oppChar,gc=NET.role==='host'?NET.oppChar:NET.myChar;
   P1=makeFighter(hc,330,1,false);P2=makeFighter(gc,630,-1,false);
   projs=[];parts=[];hitlag=0;shake=0;flash=0;bt=0;gameOverT=0;paused=false;winner=null;
-  Object.assign(NET,{on:true,ev:[],snap:null,remoteI:null,lastCnt:{j:0,a:0,s:0},myCnt:{j:0,a:0,s:0},prevLocal:emptyI(),seq:0,lastSeq:-1});
+  Object.assign(NET,{meReady:false,oppReady:false,oppPicking:false,on:true,ev:[],snap:null,remoteI:null,lastCnt:{j:0,a:0,s:0},myCnt:{j:0,a:0,s:0},prevLocal:emptyI(),seq:0,lastSeq:-1});
   mode='battle';show(null);setBattleUI(true);
 }
 function netRemoteInput(){
@@ -1722,7 +1730,34 @@ function tryFull(){
 const OVERLAYS=['title','select','howto','pause','result','lobby','notice','story'];
 function show(id){for(const o of OVERLAYS)$(o).classList.toggle('hidden',o!==id);}
 function goTitle(){storyMode=false;if(NET.role)netLeave();mode='title';paused=false;P1=P2=null;netMode=false;setBattleUI(false);show('title');}
-function openSelect(net){storyMode=false;
+/* 再戦（ネット対戦）：2人とも準備ができたら始める */
+let netRe=false;
+function updResMsg(){
+  if(!NET.on||mode==='battle')return;
+  const el=$('resMsg');
+  if(NET.meReady&&!NET.oppReady)el.textContent=NET.oppPicking?'相手がキャラを選んでいます…':'相手を待っています…';
+  else if(!NET.meReady&&NET.oppReady)el.textContent='相手は準備ができています（'+CHARS[NET.oppChar].name+'）';
+  else if(!NET.meReady&&NET.oppPicking)el.textContent='相手がキャラを選んでいます…';
+  else el.textContent='';
+}
+function netMarkReady(){
+  NET.meReady=true;$('againBtn').disabled=true;
+  netCtrl({t:'ready',char:NET.myChar});
+  if(NET.role==='host')netTryRematch();
+  updResMsg();
+}
+function netTryRematch(){
+  if(NET.role!=='host'||!NET.meReady||!NET.oppReady||mode==='battle')return;
+  startNetBattle();netCtrl({t:'start',h:NET.myChar,g:NET.oppChar});
+}
+function openNetReselect(){
+  netRe=true;NET.meReady=false;NET.oppReady=NET.oppReady&&true;netCtrl({t:'picking'});
+  selChar=NET.myChar;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('on',x.dataset.c===selChar));showDesc();
+  $('lvRow').classList.add('hidden');$('startBtn').textContent='決定して再戦';$('backTitle').textContent='結果にもどる';
+  mode='select';show('select');
+}
+function closeNetReselect(){netRe=false;$('backTitle').textContent='もどる';mode='result';show('result');updResMsg();}
+function openSelect(net){storyMode=false;netRe=false;$('backTitle').textContent='もどる';
   netMode=net;$('lvRow').classList.toggle('hidden',net);
   $('startBtn').textContent=net?'次へ':'たいせん開始';
   mode='select';show('select');
@@ -1734,7 +1769,7 @@ $('toHow').onclick=()=>{ensureAC();sfx('select');show('howto');};
 $('howBack').onclick=()=>{sfx('select');show('title');};
 $('artBtn').onclick=()=>{classicArt=!classicArt;$('artBtn').textContent=classicArt?'絵：旧デザイン':'絵：新デザイン';};
 $('sndBtn').onclick=()=>{ensureAC();soundOn=!soundOn;$('sndBtn').textContent=soundOn?'音：あり':'音：なし';sfx('select');};
-$('backTitle').onclick=()=>{sfx('select');goTitle();};
+$('backTitle').onclick=()=>{sfx('select');if(netRe){closeNetReselect();netCtrl({t:'picked'});return;}goTitle();};
 document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
   selChar=c.dataset.c;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('on',x===c));showDesc();sfx('select');
 });
@@ -1746,6 +1781,7 @@ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{
 });
 $('startBtn').onclick=()=>{
   ensureAC();sfx('select');
+  if(netRe){NET.myChar=selChar;closeNetReselect();netMarkReady();return;}
   if(netMode){NET.myChar=selChar;mode='lobby';setLobbyBusy(false);lobbyMsg('');show('lobby');return;}
   tryFull();startBattle();
 };
@@ -1768,14 +1804,13 @@ $('quitBtn').onclick=()=>goTitle();
 $('againBtn').onclick=()=>{
   sfx('select');
   if(NET.role){
-    if(NET.role==='host'){startNetBattle();netCtrl({t:'start',h:NET.myChar,g:NET.oppChar});}
-    else{netCtrl({t:'again'});$('resText').textContent='相手を待っています…';}
+    if(!NET.meReady)netMarkReady();
   }else if(storyMode){
     if(storyWon){storyIdx++;if(storyIdx>=STORY.length)showEnding();else showStory();}
     else{const st=STORY[storyIdx];startBattleWith('momo',st.enemy,st.lv,!!st.boss);}
   }else startBattle();
 };
-$('resSelect').onclick=()=>{sfx('select');P1=P2=null;openSelect(false);};
+$('resSelect').onclick=()=>{sfx('select');if(NET.on){openNetReselect();return;}P1=P2=null;openSelect(false);};
 $('resTitle').onclick=()=>goTitle();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='battle'&&!NET.on&&!paused&&!winner)togglePause();});
 addEventListener('resize',resize);
