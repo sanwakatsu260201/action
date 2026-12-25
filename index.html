@@ -59,6 +59,7 @@ button{font-family:inherit;border:none;cursor:pointer;-webkit-tap-highlight-colo
 .setBox{max-width:720px}
 .chk.tg{display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:14px;line-height:1.5;margin:4px 0;cursor:pointer}
 .chk.tg input{flex-shrink:0;margin-top:2px}
+.how details{margin:4px 0}.how summary{cursor:pointer;color:#ffe9c2;padding:3px 0}
 .codeBox{width:100%;box-sizing:border-box;font-size:12px;border-radius:8px;padding:6px;font-family:monospace}
 #ending{background:#000;padding:0}
 #endCv{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -107,6 +108,23 @@ h2{margin:4px 0 6px;font-size:22px}
 .msg .code{display:inline-block;font-size:40px;color:#ffd45c;letter-spacing:8px;margin:2px 0}
 .or{margin:6px 0;color:#c9bfe0;font-size:14px}
 .stageThumb{width:108px;height:61px;border:1px solid #d6c095;border-radius:7px;display:block;background:#3a3351;flex-shrink:0}.stageThumb.random{opacity:.4}@media(max-height:480px){.stageThumb{width:76px;height:43px}}
+/* ネット対戦の部屋：文字が重ならないように */
+#lobby>*,#lobby .msg,#lobbyHost>*{flex-shrink:0}
+#lobby .msg{margin:4px 0}
+@media (max-height:480px){#lobby h2{margin:2px 0;font-size:17px}#lobby .msg{font-size:14px;line-height:1.5;margin:2px 0}#lobby .lobbyList{font-size:14px;line-height:1.5}#lobby .lab{font-size:14px}#lobby .sel{font-size:13px;padding:2px 5px;margin:2px 6px 2px 0}#lobby .row{margin:2px 0}#lobby .big{padding:7px 20px;font-size:16px;min-width:150px;margin:3px}#lobby .mid{padding:5px 16px;font-size:14px;margin:3px}#lobby .chk{font-size:14px;margin:2px 0}}
+.gcCv{width:min(480px,92vw);height:auto;max-height:34vh}
+.gcRes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:760px}
+.gcItem{width:118px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.2);border-radius:12px;padding:3px;font-size:12px;animation:gcPop .35s ease-out}
+.gcItem canvas{width:70px;height:70px}.gcItem .gs{color:#ffd45c;font-weight:bold}.gcItem .gt{color:#9fe0ff;font-size:11px}.gcItem.nw .gt{color:#ffe066;font-weight:bold}
+.gcItem.r3{border-color:#ffd45c;background:rgba(255,212,92,.18)}.gcItem.r2{border-color:#c8a0ff}
+@keyframes gcPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.collCards .card{width:74px}.collCards canvas{width:64px;height:64px}
+.chips{flex-wrap:wrap;gap:4px}.chip{font-size:13px;padding:5px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
+.gcItem.gold{border-color:#ffe066;background:linear-gradient(135deg,rgba(255,214,92,.45),rgba(255,160,40,.25))}
+.chip.on{border-color:#ffd45c;background:rgba(255,212,92,.3)}.chip:disabled{opacity:.45}
+#result>*,#result .msg{flex-shrink:0}
+#resPoseCv{width:200px;height:142px}
+@media (max-height:480px){#resPoseCv{width:150px;height:106px}#result .msg{margin:2px 0}}.resLine{font-size:17px;color:#ffe9c2}
 </style>
 </head>
 <body>
@@ -126,7 +144,7 @@ h2{margin:4px 0 6px;font-size:22px}
 
 <div id="title" class="overlay">
   <div class="logo">昔話<span>ファイターズ</span></div>
-  <div class="sub">ビジュアル刷新版 v0.10</div>
+  <div class="sub">ビジュアル刷新版 v0.12</div>
   <div class="menuGrid">
   <button class="big" id="toStory">ストーリー</button>
   <button class="big" id="toSelect">CPUとたいせん</button>
@@ -135,6 +153,7 @@ h2{margin:4px 0 6px;font-size:22px}
   <button class="big" id="toPractice">練習</button>
   <button class="big" id="toTut">チュートリアル</button>
   </div>
+  <div class="row"><button class="mid" id="toGacha">ガチャ</button><button class="mid" id="toColl">コレクション</button></div>
   <div class="row"><button class="mid" id="toHow">あそびかた</button><button class="mid" id="toRec">戦績・称号</button><button class="mid" id="toSet">せってい</button></div>
   <div class="note hidden" id="iosHint">iPhoneは、Safariの共有ボタン →「ホーム画面に追加」で、全画面で遊べます</div>
 </div>
@@ -174,7 +193,11 @@ h2{margin:4px 0 6px;font-size:22px}
     <p><b>ステージの仕掛け</b>：竜宮城＝潮の流れ／天狗の山＝突風／鬼ヶ島＝豆まき／ドラキュラの古城＝夜明けの光（ドラキュラには特に効く）。始まる前に知らせが出ます。「なし」にもできます。</p>
     <p><b>オロチ退治（協力）</b>：ヤマタノオロチの8本の首を、なかまと力を合わせてたおします。首の体力が0になるとたおれます。赤く光ったら、かみつきや火の玉が来る合図。足もとが赤くなったら、しっぽが来るのでジャンプでよけましょう。ネット対戦でも、ルールを「オロチ退治」にすると最大4人で協力できます。</p>
     <p><b>せってい</b>：音・絵・ボタン配置のほか、「おとも呼び出し」「語り部の実況」「自動ハンデ」「弟子CPU」「まぜこぜストーリー」を、入れる・入れないで選べます。記録を移す「引き継ぎコード」もここにあります。</p>
-    <p><b>戦績・称号</b>：対戦の記録と、条件を満たすともらえる称号（全21種）を見られます。</p>
+    <p><b>小判</b>：お金はかかりません。対戦の勝ち30枚（つよいCPUなら2倍）・参加10枚、ネット対戦＋10枚。ストーリーは1話勝つと20枚、はじめてクリアした話は＋60枚、残機を減らさずに勝つと＋20枚（つよい相手の話はどれも2倍）。ストーリーをクリアすると200枚（2回目からは50枚）。その日はじめての勝利で＋100枚。称号1つで20枚。最初に900枚あります。</p>
+    <p><b>ガチャ</b>：1回100枚、10回900枚。★3＝金色の衣装（8％）／★2＝色ちがい衣装（32％）／★1＝勝ちポーズとセリフ（60％）。★3が50回出ないと、次は必ず★3です。同じものが出たら小判30枚にもどります。1人の衣装6色とポーズ6種がぜんぶそろうと、ごほうびに小判300枚。手に入れた衣装やポーズは「コレクション」で選べます。キャラはこれまでどおり全員使えます。</p>
+    <p><b>ストーリー用のレベル</b>：ストーリー・オロチ退治・ネットの助っ人で戦うと経験値がたまり、キャラごとにレベルが上がります（最大Lv30）。レベルが上がると攻撃・守り・ふんばりが少しずつ強くなります。小判で「修行」してレベルを上げることもできます。対戦とネット対戦では、全員同じ強さです。</p>
+    <p><b>ネットで助っ人</b>：ストーリーの話の画面で「ネットで助っ人を呼ぶ」を押すと部屋ができます。友だちは「ネット対戦」→「部屋に入る」で参加します（助っ人は2人まで）。助っ人どうしは攻撃が当たりません。助っ人が多いほど相手の残機が増えます。最後まで勝つと、助っ人のみなさんもそのストーリーをクリアしたことになります。</p>
+    <p><b>戦績・称号</b>：対戦の記録と、条件を満たすともらえる称号（約100種）を見られます。手に入れた称号を押すと「いまの称号」になり、ネット対戦の部屋で名前の横に出ます。</p>
     <p><b>PC</b>：移動＝←→（A・D）／上下＝↑↓（W・S）／ジャンプ＝スペース／攻撃＝J／必殺＝K／ガード＝L／奥義＝I／おとも＝O／一時停止＝P</p>
   </div>
   <button class="mid" id="howBack">もどる</button>
@@ -219,6 +242,8 @@ h2{margin:4px 0 6px;font-size:22px}
   <div class="stitle" id="stTitle"></div>
   <div class="story" id="stText"></div>
   <div class="sprog" id="stProg"></div>
+  <div class="sprog" id="stLv"></div>
+  <div class="row"><button class="mid" id="stTrain">修行</button><button class="mid" id="stNet">ネットで助っ人を呼ぶ</button></div>
   <div class="row"><button class="mid" id="stQuit">タイトルへ</button><button class="mid hidden" id="stToSel">ストーリー選択へ</button><button class="big" id="stGo">たたかう！</button></div>
 </div>
 
@@ -230,6 +255,7 @@ h2{margin:4px 0 6px;font-size:22px}
 <div id="result" class="overlay hidden">
   <div class="res" id="resText">勝ち！</div>
   <div class="msg" id="resRank"></div>
+  <div id="resPose" class="hidden"><canvas id="resPoseCv" width="240" height="170"></canvas><div class="msg resLine" id="resLine"></div></div>
   <div class="msg" id="resMsg"></div>
   <button class="big" id="againBtn">もういちど</button>
   <div class="row"><button class="mid" id="resSelect">キャラをえらびなおす</button><button class="mid" id="resTitle">タイトルへ</button></div>
@@ -258,6 +284,21 @@ h2{margin:4px 0 6px;font-size:22px}
   <button class="mid" id="setBack">もどる</button>
 </div>
 
+<div id="gacha" class="overlay hidden">
+  <h2>ふしぎガチャ</h2>
+  <div class="msg" id="gcCoin"></div>
+  <canvas id="gcCv" width="480" height="250" class="gcCv"></canvas>
+  <div class="row"><button class="big" id="gc1">1回（小判100枚）</button><button class="big" id="gc10">10回（小判900枚）</button><button class="mid hidden" id="gcSkip">まとめて見る</button></div>
+  <div class="msg" id="gcMsg"></div>
+  <div class="gcRes" id="gcRes"></div>
+  <div class="note">確率：★3 金色の衣装 8％／★2 色ちがい衣装 32％／★1 勝ちポーズとセリフ 60％。★3が出ないまま50回まわすと、50回目は必ず★3。同じものは小判30枚にもどります。お金はかかりません。キャラはガチャがなくても全員使えます。</div>
+  <div class="row"><button class="mid" id="gcCol">コレクション</button><button class="mid" id="gcBack">もどる</button></div>
+</div>
+<div id="coll" class="overlay hidden">
+  <h2>コレクション</h2>
+  <div class="how" id="collBody"></div>
+  <button class="mid" id="collBack">もどる</button>
+</div>
 <div id="records" class="overlay hidden">
   <h2>戦績・称号</h2>
   <div class="how" id="recBody"></div>
@@ -1203,10 +1244,10 @@ function applyHit(att,tgt,A,dirX,hx,hy){
   }
   tgt.free=0;tgt.ledge=null;
   if(practice&&!A.sup&&(!NET.on||NET.role==='host')&&tgt.chain>=2)setInfo(`${tgt.chain}れんぞくヒット！`);
-  const dmg=Math.round(A.dmg*fac*(att.giant>0?1.25:1)*10)/10;
+  const dmg=Math.round(A.dmg*fac*(att.giant>0?1.25:1)*(att.lvA||1)/(tgt.lvD||1)*10)/10;
   tgt.dmg=Math.min(999,tgt.dmg+dmg);
   tgt.lastHitBy=att;tgt.lastHitAt=bt;
-  const kb=(A.base*fac+tgt.dmg*A.gr*(0.5+0.5*fac))/(tgt.c.weight*(tgt.giant>0?1.35:1)),ang=A.ang*Math.PI/180;
+  const kb=(A.base*fac+tgt.dmg*A.gr*(0.5+0.5*fac))/(tgt.c.weight*(tgt.giant>0?1.35:1)*(tgt.lvW||1)),ang=A.ang*Math.PI/180;
   tgt.vx=Math.cos(ang)*kb*dirX;tgt.vy=-Math.sin(ang)*kb;tgt.onGround=false;tgt.y-=1;
   tgt.hitstun=Math.floor(8+kb*2.2);tgt.atk=null;tgt.atkName='';tgt.facing=-dirX;tgt.jumps=tgt.c.maxJ;tgt.upBUsed=false;tgt.state='hurt';tgt.dizzy=0;
   hitlag=Math.min(12,3+Math.floor(dmg/2.5));shake=Math.min(14,2+kb*0.5);
@@ -2105,6 +2146,85 @@ addChar('dracula',{name:'ドラキュラ',kind:'bal',h:80,walk:4.5,air:4.4,jump:
   spB:PJ({spd:7,dmg:6,base:4.5,gr:0.07,ang:40,r:11,life:80,type:'bat',grav:0,wave:1.6}),
   spec:{skin:'#e8e4ee',hair:'#14101a',hairStyle:'slick',legs:'#1d1a22',shoes:'#111111',lower:'pants',lowerColor:'#1d1a22',body:'#1d1a22',trim:'#ffffff',cape:'#14101a',capeIn:'#a01828',collar:true,extra:'fangs',weapon:'claw',sleeve:'#1d1a22'}});
 const ORDER=['momo','kintaro','urashima','issun','kaguya','oni','kappa','tengu','musashi','ushiwaka','benkei','ninja','robin','arthur','holmes','musketeer','alice','heracles','dracula'];
+/* ===== ガチャ（お金はかかりません。遊ぶと「小判」がたまります） ===== */
+const NEW_ORDER=ORDER,FREE_CHARS=ORDER.slice(),GACHA_CHARS=[];
+const COS=[null,{n:'あおい夜',c:'#3a6aff',m:'color',a:.75},{n:'あかい月',c:'#ff3050',m:'color',a:.7},{n:'モノクロ写真',c:'#808080',m:'saturation',a:1},{n:'みどりの森',c:'#2ac060',m:'color',a:.7},{n:'むらさき霧',c:'#9a4ad8',m:'color',a:.72},{n:'セピア',c:'#b08040',m:'color',a:.65},{n:'金色の昔話',c:'#ffc83a',m:'color',a:.8,gold:1}];
+const COS_N=6,GOLD=7;
+const WPOSES=[{n:'ふつう'},{n:'ジャンプ',ty:'jump'},{n:'くるりん',ty:'spin'},{n:'ガッツポーズ',ty:'guts'},{n:'おじぎ',ty:'bow'},{n:'ゆらゆら',ty:'sway'},{n:'大笑い',ty:'laugh'}];
+const POSE_N=6;
+const WIN_LINES={
+ momo:['日本一の桃太郎、ここにあり！','きびだんご、ひとつどうぞ！','鬼退治より、かんたんだったね。','仲間がいれば、負けないぞ！','ありがとうございました！','桃の香りがするでしょ？','わっはっは、日本一！'],
+ kintaro:['力くらべなら、まかせとけ！','まさかりかついで、勝ったぞー！','クマとすもうをとった成果だ！','山の仲間に報告だ！','ごっつぁんです！','山の風が気持ちいいなあ。','がっはっは！'],
+ urashima:['竜宮城へ、ようこそ。','カメさん、見てたかい？','玉手箱は、開けないでね。','海の勝利だ！','おじゃましました。','波にゆられて、ゆらゆら～。','あははは、愉快、愉快！'],
+ issun:['小さくても、負けないぞ！','針の刀で、ひと突き！','大きくなったら、もっと強いよ！','一寸の虫にも五分の魂！','ありがとうございました。','おわんの舟で、ゆらゆら。','ちっちゃいけど、大笑い！'],
+ kaguya:['月から見ていましたよ。','うふふ、おみごと。','月の光が、わたしの味方。','つぎは、むずかしい問題を出しますね。','ごきげんよう。','竹のように、しなやかに。','ほほほほ。'],
+ oni:['鬼は外……とは言わせないぞ！','金棒の力を見たか！','ガオーッ！','鬼に金棒とは、このことよ！','……オニぎりでも食うか。','島の風に、ゆられて。','ガッハッハッハ！'],
+ kappa:['きゅうり、ちょうだい！','頭のお皿、まだかわいてないよ。','川ではもっと強いんだ！','すもうも勝負も、まかせて！','ぺこり……お皿の水がこぼれる！','川の流れに、ゆらゆら～。','カッパッパ！'],
+ tengu:['天狗の鼻は、のびっぱなし！','うちわで、ひとあおぎ！','山の修行の成果じゃ！','空からも見ておったぞ！','ご一礼。','風にまかせて、ゆーらゆら。','はっはっは、愉快じゃ！'],
+ musashi:['二刀流、見事に決まった。','勝負あり。','剣の道は、まだまだ続く。','つぎの相手は、どなたかな？','お手合わせ、かたじけない。','心は静かに、ゆらゆらと。','わっはっは！'],
+ ushiwaka:['ひらりと、身軽に勝利！','五条大橋で鍛えたからね！','つぎは、八艘飛びを見せようか？','弁慶にも負けなかったんだ！','ありがとうございました。','ひらひら、ゆらゆら～。','あははは！'],
+ benkei:['弁慶、ここに立つ！','七つ道具の力を見たか！','仁王立ちなら、負けぬ！','義経さまに報告だ！','ご一礼つかまつる。','どっしり……ゆらゆら？','がっはっは！'],
+ ninja:['ニンニン！','影のように、勝利。','煙玉で、どろん！','修行の成果でござる。','……（静かにおじぎ）','木の葉のように、ゆらゆら。','ニンニンニン！'],
+ robin:['森の弓の名人、ここにあり！','ねらった的は、はずさない！','森の仲間に、乾杯！','つぎの矢を、用意しておこう。','ありがとう、いい勝負だった。','森の木もれ日に、ゆらゆら。','ハッハッハ！'],
+ arthur:['聖剣の力、見たか！','円卓の騎士の名にかけて！','王として、正々堂々と勝ったぞ。','つぎの冒険へ！','礼を言う。','マントが風に、ゆらゆら。','ハッハッハ、愉快だ！'],
+ holmes:['初歩的なことだよ。','推理どおりの結果だ。','謎は、すべて解けた！','ワトソンくんに知らせなければ。','失礼。','考えごとをしながら、ゆらゆら。','ハッハッハ、見事な事件だった！'],
+ musketeer:['一人はみんなのために！','剣のさばき、お見せしよう！','三銃士の名にかけて！','みんなは一人のために！','ボンジュール、ごきげんよう。','羽根かざりが、ゆらゆら。','ハッハッハ、セ・シ・ボン！'],
+ alice:['ふしぎな勝負だったわ！','うさぎさん、どこかしら？','お茶会の時間よ！','大きくなったり、小さくなったり！','ごきげんよう。','ふしぎの国で、ゆらゆら～。','うふふふ！'],
+ heracles:['十二の試練に比べれば、かんたんだ！','この力こぶを見よ！','ギリシャ一の力持ちだ！','つぎの試練は、何かな？','感謝する。','オリーブの風に、ゆらゆら。','ガッハッハッハ！'],
+ dracula:['夜は、わたしの時間だ。','ふふふ、トマトジュースで乾杯だ。','マントをひるがえして、勝利！','日の出までに帰らねば。','ごきげんよう、お客人。','コウモリのように、ゆらゆら。','フハハハハ！']
+};
+for(const k of ORDER)if(!WIN_LINES[k])WIN_LINES[k]=['勝った！','やったね！','どうだ！','まだまだ！','ありがとう！','ゆらゆら～。','あはは！'];
+const GC_KEY='mukashi-fighters-gacha-v1';
+function loadGC(){let o=null;try{o=JSON.parse(localStorage.getItem(GC_KEY)||'null');}catch(_){}
+  const d={coin:900,chars:[],cos:{},pose:{},eq:{},pulls:0,newc:0,total:900,lv:{},epc:{},comp:{},pity:0,day:''};if(!o||typeof o!=='object')o={};
+  const r=Object.assign(d,o);r.coin=Math.max(0,Math.round(+r.coin||0));r.chars=Array.isArray(r.chars)?r.chars.filter(k=>GACHA_CHARS.includes(k)):[];
+  for(const f of ['cos','pose','eq','lv','epc','comp'])if(!r[f]||typeof r[f]!=='object')r[f]={};return r;}
+let GC=loadGC();
+function saveGC(){try{localStorage.setItem(GC_KEY,JSON.stringify(GC));}catch(_){}}
+function gcOwned(k){return FREE_CHARS.includes(k)||GC.chars.includes(k)||!GACHA_CHARS.includes(k);}
+function gcHas(kind,k,i){return i===0||(GC[kind][k]||[]).includes(i);}
+function gcEq(k){const e=GC.eq[k]||{};return{c:gcHas('cos',k,e.c|0)?e.c|0:0,p:gcHas('pose',k,e.p|0)?e.p|0:0};}
+/* ストーリー用レベル（対戦・ネット対戦では使いません） */
+const LV_MAX=30;
+function lvOf(k){const o=GC.lv[k]||{};return clamp(o.l|0||1,1,LV_MAX);}
+function lvNeed(l){return 30+l*12;}
+function lvCost(l){return 80+l*15;}
+function lvStat(l){l=clamp(l|0||1,1,LV_MAX)-1;return{a:1+l*0.0105,d:1+l*0.0088,w:1+l*0.007};}
+function applyLv(f,l){const s=lvStat(l);f.slv=clamp(l|0||1,1,LV_MAX);f.lvA=s.a;f.lvD=s.d;f.lvW=s.w;}
+function lvText(l){const s=lvStat(l);return`Lv${l}（攻撃 +${Math.round((s.a-1)*100)}％・守り +${Math.round((s.d-1)*100)}％・ふんばり +${Math.round((s.w-1)*100)}％）`;}
+function GACHA_TITLES(add,num){
+  const nc=()=>GC.chars.length,ncos=()=>Object.values(GC.cos).reduce((s,a)=>s+a.filter(i=>i!==GOLD).length,0),nps=()=>Object.values(GC.pose).reduce((s,a)=>s+a.length,0);
+  add('g','gc1','はじめてのガチャ','ガチャを1回まわした',()=>GC.pulls>=1,()=>GC.pulls,1);
+  add('g','gc50','ガチャ好き','ガチャを50回まわした',()=>GC.pulls>=50,()=>GC.pulls,50);
+  add('g','gc200','ガチャの達人','ガチャを200回まわした',()=>GC.pulls>=200,()=>GC.pulls,200);
+  if(GACHA_CHARS.length){add('g','gch1','新しい仲間','ガチャでキャラを1人手に入れた',()=>nc()>=1,nc,1);
+  add('g','gch6','怪物あつめ','ガチャでキャラを6人手に入れた',()=>nc()>=6,nc,6);
+  add('g','gchall','怪物図鑑・完成','ガチャのキャラを全員そろえた',()=>nc()>=GACHA_CHARS.length,nc,GACHA_CHARS.length);}
+  add('g','gcos10','おしゃれさん','色ちがい衣装を10着あつめた',()=>ncos()>=10,ncos,10);
+  add('g','gcos40','衣装持ち','色ちがい衣装を40着あつめた',()=>ncos()>=40,ncos,40);
+  add('g','gps10','決めポーズ','勝ちポーズを10個あつめた',()=>nps()>=10,nps,10);
+  add('g','gps40','名ぜりふ集','勝ちポーズを40個あつめた',()=>nps()>=40,nps,40);
+  add('g','gcoin','小判長者','小判を合計5000枚かせいだ',()=>GC.total>=5000,()=>GC.total,5000);
+  add('g','gcoin2','小判の山','小判を合計30000枚かせいだ',()=>GC.total>=30000,()=>GC.total,30000);
+  add('g','gcos80','衣装だんす','色ちがい衣装を80着あつめた',()=>ncos()>=80,ncos,80);
+  const AC=NEW_ORDER.length*COS_N,AP=NEW_ORDER.length*POSE_N,NA=NEW_ORDER.length;
+  add('g','gcosall','衣装コンプリート',`ふつうの色ちがい衣装を全部（${AC}着）あつめた`,()=>ncos()>=AC,ncos,AC);
+  add('g','gps80','名ぜりふ百選','勝ちポーズを80個あつめた',()=>nps()>=80,nps,80);
+  add('g','gpsall','ポーズコンプリート',`勝ちポーズを全部（${AP}個）あつめた`,()=>nps()>=AP,nps,AP);
+  const ngold=()=>Object.values(GC.cos).filter(a=>a.includes(GOLD)).length,ncomp=()=>Object.keys(GC.comp).length;
+  add('g','ggold1',COS[GOLD].n,'金色の衣装を手に入れた',()=>ngold()>=1,ngold,1);
+  add('g','ggold24','黄金の図鑑','金色の衣装を全員分あつめた',()=>ngold()>=NA,ngold,NA);
+  add('g','gcomp1','ひとり完成','1人の衣装とポーズを全部そろえた',()=>ncomp()>=1,ncomp,1);
+  add('g','gcomp12','半分完成','12人の衣装とポーズを全部そろえた',()=>ncomp()>=12,ncomp,12);
+  add('g','gcomp24','完全図鑑',`${NA}人全員の衣装とポーズを全部そろえた`,()=>ncomp()>=NA,ncomp,NA);
+  const lmax=()=>Math.max(1,...NEW_ORDER.map(lvOf)),lsum=()=>NEW_ORDER.reduce((a,k)=>a+lvOf(k),0);
+  add('s','lv10','修行の成果','どれかのキャラがLv10になった',()=>lmax()>=10,lmax,10);
+  add('s','lv20','一人前','どれかのキャラがLv20になった',()=>lmax()>=20,lmax,20);
+  add('s','lv30','伝説の達人','どれかのキャラがLv30（最大）になった',()=>lmax()>=30,lmax,30);
+  add('s','lvs100','みんなで修行','全キャラのレベルの合計が100になった',()=>lsum()>=100,lsum,100);
+  add('s','lvs300','みんなの道場','全キャラのレベルの合計が300になった',()=>lsum()>=300,lsum,300);
+}
+
 
 // v0.2: original animated, articulated cel-shaded character artwork.
 // All coordinates are local to the fighter; collision data is independent.
@@ -2409,7 +2529,7 @@ function drawFighter(g,f){
   if(f.boss){g.fillStyle=`rgba(255,40,40,${0.18+0.08*Math.sin(f.anim*0.15)})`;ell(g,0,-f.c.h*0.5,f.c.h*0.55,f.c.h*0.62);}
   g.fillStyle='rgba(0,0,0,0.18)';if(f.onGround)ell(g,0,1,f.c.hw*1.3,4);
   const sq=f.squash>0?f.squash*0.025:0;g.scale(f.facing*(1+sq),1-sq);
-  renderChar(g,f.key,poseOf(f));
+  if(typeof costumeRender==='function')costumeRender(g,f,poseOf(f));else renderChar(g,f.key,poseOf(f));
   g.restore();
   if(f.state==='guard'){
     const r=(f.c.h*0.62)*(0.5+f.shield/200);
@@ -2590,9 +2710,11 @@ function drawPreviews(){
     const sc=classicArt?Math.min(2.2,143/(c.h+22)):Math.min(key==='tengu'?1.15:wideWeapon?1.28:1.6,143/(c.h+22));
     g.translate(classicArt?73:key==='tengu'?91:key==='musashi'?84:wideWeapon?46:60,168);g.scale(sc,sc);
     const t=sel?bgT:0,P={t,arm:{a:classicArt?0.7:key==='musashi'?-0.6:wideWeapon?-0.72:-0.25},run:false,air:false,hurt:false,dizzy:false,phase:0,bob:sel?Math.sin(bgT*0.07):0};
-    renderChar(g,key,P);
+    if(typeof tintRender==='function'&&typeof gcOwned==='function'&&gcOwned(key))tintRender(g,key,P,gcEq(key).c);else renderChar(g,key,P);
+    if(typeof gcOwned==='function'&&!gcOwned(key)){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#241a3a';g.fillRect(0,0,cv2.width,cv2.height);g.globalCompositeOperation='source-over';}
   });
 }
+const PREV_X={nessie:96,tsuchinoko:96,skyfish:90,jinmenken:84,teketeke:92,mothman:98,jerseydevil:98,rokuro:70};
 
 /* ===== ストーリー（キャラごと・全19人） ===== */
 const S5=(a,b,c,d,e)=>[a,b,c,d,e];
@@ -2864,7 +2986,7 @@ function tryHost(n){
   const code=String(Math.floor(1000+Math.random()*9000));NET.code=code;
   lobbyMsg('部屋を作っています…');
   const peer=new Peer(PREFIX+code,{debug:0});NET.peer=peer;
-  peer.on('open',()=>{lobbyMsg(`部屋コード<br><span class="code">${code}</span><br>参加する人にこのコードを伝えてください（最大4人）`);$('lobbyHost').classList.remove('hidden');renderLobby();});
+  peer.on('open',()=>{lobbyMsg(`部屋コード<br><span class="code">${code}</span><br>参加する人にこのコードを伝えてください（最大${NET.rule==='story'?'3':'4'}人）`);$('lobbyHost').classList.remove('hidden');renderLobby();});
   peer.on('connection',conn=>hostConn(conn));
   peer.on('error',err=>{
     if(err.type==='unavailable-id'&&n<5){try{peer.destroy();}catch(_){}tryHost(n+1);}
@@ -2876,7 +2998,7 @@ function tryHost(n){
 function hostConn(conn){
   const type=conn.metadata&&conn.metadata.type;let rec=NET.peers.find(p=>p.id===conn.peer);
   if(!rec){
-    const used=NET.peers.map(p=>p.slot);let slot=-1;for(let s=1;s<MAXP;s++)if(!used.includes(s)){slot=s;break;}
+    const used=NET.peers.map(p=>p.slot);let slot=-1;for(let s=1;s<(NET.rule==='story'?3:MAXP);s++)if(!used.includes(s)){slot=s;break;}
     if(slot<0||mode!=='lobby'){conn.on('open',()=>{try{conn.send({t:'full'});}catch(_){}setTimeout(()=>{try{conn.close();}catch(_){}},400);});return;}
     rec={id:conn.peer,slot,ctrl:null,game:null,char:'momo',ready:false,picking:false,remoteI:null,lastCnt:{j:0,a:0,s:0,u:0},lastSeen:performance.now(),joined:false};
     NET.peers.push(rec);
@@ -2886,7 +3008,7 @@ function hostConn(conn){
 }
 function hostCtrl(rec,m){
   if(!m||!m.t)return;
-  if(m.t==='hello'){rec.char=CHARS[m.char]?m.char:'momo';rec.hcap=clamp(+m.hcap||0,0,100);rec.deshi=(typeof cleanDeshi==='function')?cleanDeshi(m.deshi):null;rec.joined=true;sendTo(rec,{t:'welcome',slot:rec.slot});broadcastLobby();sfx('select');}
+  if(m.t==='hello'){rec.char=CHARS[m.char]?m.char:'momo';rec.eq=(m.eq&&typeof m.eq==='object')?m.eq:{};rec.lvm=(m.lvm&&typeof m.lvm==='object')?m.lvm:{};rec.hcap=clamp(+m.hcap||0,0,100);rec.deshi=(typeof cleanDeshi==='function')?cleanDeshi(m.deshi):null;rec.tt=(typeof TITLE_BY!=='undefined'&&TITLE_BY[m.tt])?m.tt:'';rec.joined=true;sendTo(rec,{t:'welcome',slot:rec.slot});broadcastLobby();sfx('select');}
   else if(m.t==='ready'){rec.char=CHARS[m.char]?m.char:rec.char;rec.hcap=clamp(+m.hcap||0,0,100);rec.ready=true;rec.picking=false;hostTryRematch();broadcastStatus();}
   else if(m.t==='picking'){rec.picking=true;rec.ready=false;broadcastStatus();}
   else if(m.t==='picked'){rec.picking=false;broadcastStatus();}
@@ -2907,39 +3029,47 @@ function peerLeft(rec){
   broadcastStatus();hostTryRematch();
 }
 function lobbyMembers(){
-  const m=[{slot:0,char:NET.myChar,ds:!!(typeof myDeshiOut==='function'&&myDeshiOut())}];
-  for(const p of NET.peers)if(p.joined)m.push({slot:p.slot,char:p.char,ds:!!p.deshi});
+  const m=[{slot:0,char:NET.myChar,ds:!!(typeof myDeshiOut==='function'&&myDeshiOut()),tt:(typeof REC!=='undefined'&&REC.equip)||''}];
+  for(const p of NET.peers)if(p.joined)m.push({slot:p.slot,char:p.char,ds:!!p.deshi,tt:p.tt||''});
   return m.sort((a,b)=>a.slot-b.slot);
 }
-function broadcastLobby(){const m=lobbyMembers();netSend({t:'lobby',m,fill:NET.fillCpu,rule:NET.rule,stage:NET.stageSel,stocks:NET.stocks,format:NET.format,seconds:NET.seconds,opts:(typeof lobbyOpts==='function')?lobbyOpts():{}});NET.lobbyM=m;renderLobby();}
+function broadcastLobby(){const m=lobbyMembers();netSend({t:'lobby',m,fill:NET.fillCpu,rule:NET.rule,sto:NET.sto||null,stage:NET.stageSel,stocks:NET.stocks,format:NET.format,seconds:NET.seconds,opts:(typeof lobbyOpts==='function')?lobbyOpts():{}});NET.lobbyM=m;renderLobby();}
 function renderLobby(){
   const m=NET.role==='host'?lobbyMembers():NET.lobbyM;
   const sn=NET.stageSel==='random'?'ランダム':(STAGES[NET.stageSel]||STAGES.oni).name;
   let h=(typeof lobbyHeadExt==='function')?lobbyHeadExt(sn):`<div style="color:#ffe9c2">ルール：${NET.rule==='practice'?'練習':'たいせん'}　ステージ：${sn}${NET.rule==='practice'?'':('　'+(NET.format==='time'?'得点制':'残機：'+NET.stocks)+'　'+(NET.seconds?NET.seconds/60+'分':'時間無制限'))}</div>`;
   for(let s=0;s<MAXP;s++){
     const x=m.find(v=>v.slot===s);
-    const who=x?((s===NET.mySlot?'あなた':`${s+1}P`)+'（'+CHARS[x.char].name+'）'+(x.ds?'　弟子あり':'')):(NET.fillCpu?(NET.rule==='practice'?'練習台（開始のときに決まります）':(NET.rule==='orochi'?'なかまのCPU（開始のときに決まります）':'CPU（開始のときに決まります）')):'あき');
+    const who=x?((s===NET.mySlot?'あなた':`${s+1}P`)+'（'+CHARS[x.char].name+'）'+(x.tt&&typeof titleName==='function'&&titleName(x.tt)?'　【'+titleName(x.tt)+'】':'')+(x.ds?'　弟子あり':'')):(NET.fillCpu?(NET.rule==='practice'?'練習台（開始のときに決まります）':(NET.rule==='orochi'?'なかまのCPU（開始のときに決まります）':'CPU（開始のときに決まります）')):'あき');
     h+=`<div><span style="color:${SLOT_COL[s]};font-weight:800">${s+1}P</span>　${who}</div>`;
   }
   $('lobbyList').innerHTML=h;
   if(NET.role==='host'){$('netStart').disabled=!NET.peers.some(p=>p.joined);syncLobbyOptions();}
 }
 function buildSlots(){
-  const slots=[{slot:0,char:NET.myChar,kind:'human',hcap:selHcMe}];
-  for(const p of NET.peers)if(p.joined)slots.push({slot:p.slot,char:p.char,kind:'human',hcap:p.hcap||0});
+  if(NET.rule==='story'&&NET.sto){const st=STORIES[NET.sto.char].stages[NET.sto.idx],cq=(eq,k)=>{const e=(eq&&eq[k])||{};return{cs:clamp(e.c|0,0,7),ps:clamp(e.p|0,0,6)};},n0=3+(NET.sto.bonus||0);
+    const sl=[Object.assign({slot:0,char:NET.myChar,kind:'human',hcap:0,st:n0,slv:lvOf(NET.myChar)},cq(GC.eq,NET.myChar))];
+    for(const p of NET.peers)if(p.joined){const o=(p.lvm||{})[p.char]||{};sl.push(Object.assign({slot:p.slot,char:p.char,kind:'human',hcap:0,st:n0,slv:clamp(o.l|0||1,1,30)},cq(p.eq,p.char)));}
+    const nh=sl.length,es=[1,2,3].find(s=>!sl.find(x=>x.slot===s));sl.push({slot:es,char:st.enemy,kind:'cpu',enemy:1,lv:st.lv,boss:st.boss||0,st:3+(nh-1)*2,ed:1+0.15*(nh-1),hcap:0});
+    return sl.sort((a,b)=>a.slot-b.slot);}
+  const cq=(eq,k)=>{const e=(eq&&eq[k])||{};return{cs:clamp(e.c|0,0,7),ps:clamp(e.p|0,0,6)};};
+  const slots=[Object.assign({slot:0,char:NET.myChar,kind:'human',hcap:selHcMe},cq(GC.eq,NET.myChar))];
+  for(const p of NET.peers)if(p.joined)slots.push(Object.assign({slot:p.slot,char:p.char,kind:'human',hcap:p.hcap||0},cq(p.eq,p.char)));
   if(NET.slots){for(const s of NET.slots)if(!slots.find(x=>x.slot===s.slot))slots.push(Object.assign({},s,{kind:'cpu'}));}
   else if(NET.fillCpu){
     const dq=(typeof deshiQueue==='function')?deshiQueue():[];
     for(let s=1;s<MAXP;s++)if(!slots.find(x=>x.slot===s)){const d=dq.shift();if(d){slots.push({slot:s,char:d.d.char,kind:'cpu',deshi:d.d,deshiOf:d.owner});continue;}const pool=ORDER.filter(k=>!slots.find(x=>x.char===k));slots.push({slot:s,char:pool[Math.floor(Math.random()*pool.length)],kind:'cpu'});}
   }
   if(typeof applyAutoHcapSlots==='function')applyAutoHcapSlots(slots);
+  if(NET.rule==='story'||NET.rule==='orochi'){const lm=p=>p?(p.lvm||{}):GC.lv;for(const x of slots){if(x.kind!=='human')continue;const p=x.slot===0?null:NET.peers.find(q=>q.slot===x.slot),o=lm(p)[x.char]||{};x.slv=clamp(o.l|0||1,1,30);}}
   return slots.sort((a,b)=>a.slot-b.slot);
 }
 function hostStart(){
   if(NET.role!=='host'||!NET.peers.some(p=>p.joined))return;
   const slots=buildSlots();NET.slots=slots;
-  const stage=resolveStage(NET.stageSel),rule=NET.rule,stocks=NET.stocks,format=NET.format,seconds=NET.seconds;
+  const story=NET.rule==='story'&&NET.sto,stage=story?STORIES[NET.sto.char].stages[NET.sto.idx].stage:resolveStage(NET.stageSel),rule=NET.rule,stocks=story?3+(NET.sto.bonus||0):NET.stocks,format=story?'stock':NET.format,seconds=story?0:NET.seconds;
   NET.opts=(typeof lobbyOpts==='function')?lobbyOpts():{};
+  if(story)netSend({t:'sto',sto:NET.sto});
   NET.matchId++;startNetBattle(slots,stage,rule,stocks,format,seconds);
   for(const p of NET.peers)sendTo(p,{t:'start',slots,you:p.slot,stage,rule,stocks,format,seconds,id:NET.matchId,opts:NET.opts});
 }
@@ -2964,7 +3094,7 @@ function netJoin(code){
     c.on('data',m=>{NET.lastSeen=performance.now();guestCtrl(m);});c.on('close',()=>{if(!NET.welcomed)netFail({type:'full'});else netLost('部屋との接続が切れました。');});c.on('error',()=>netLost());
     const g=peer.connect(PREFIX+code,{metadata:{type:'game'},reliable:false,serialization:'json'});NET.game=g;
     g.on('data',m=>{NET.lastSeen=performance.now();guestGame(m);});
-    c.on('open',()=>c.send({t:'hello',char:NET.myChar,hcap:selHcMe,deshi:(typeof myDeshiOut==='function'&&myDeshiOut())?myDeshiOut():null}));
+    c.on('open',()=>c.send({t:'hello',eq:(typeof GC!=='undefined')?GC.eq:{},lvm:(typeof GC!=='undefined')?GC.lv:{},tt:(typeof REC!=='undefined'&&REC.equip)||'',char:NET.myChar,hcap:selHcMe,deshi:(typeof myDeshiOut==='function'&&myDeshiOut())?myDeshiOut():null}));
   });
   peer.on('error',err=>{if((NET.on||mode!=='lobby')&&err.type!=='peer-unavailable')return;netFail(err);});
   NET.timer=setTimeout(()=>{if(NET.role==='guest'&&!NET.welcomed)netFail({type:'timeout'});},20000);
@@ -2973,7 +3103,7 @@ function guestCtrl(m){
   if(!m||!m.t)return;
   if(m.t==='welcome'){clearTimeout(NET.timer);NET.welcomed=true;NET.mySlot=m.slot;lobbyMsg(`部屋 ${NET.code} に入りました。<br>部屋を作った人が「開始」を押すのを待っています…`);renderLobby();}
   else if(m.t==='full')netFail({type:'full'});
-  else if(m.t==='lobby'){NET.lobbyM=m.m||[];NET.fillCpu=!!m.fill;NET.rule=['practice','orochi'].includes(m.rule)?m.rule:'battle';NET.stocks=clamp(+m.stocks||3,1,5);NET.stageSel=STAGES[m.stage]||m.stage==='random'?m.stage:'oni';NET.format=m.format==='time'?'time':'stock';NET.seconds=validSeconds(NET.format,m.seconds);NET.opts=m.opts||{};if(mode==='lobby')renderLobby();}
+  else if(m.t==='lobby'){NET.lobbyM=m.m||[];NET.fillCpu=!!m.fill;NET.rule=['practice','orochi','story'].includes(m.rule)?m.rule:'battle';NET.sto=m.sto||null;NET.stocks=clamp(+m.stocks||3,1,5);NET.stageSel=STAGES[m.stage]||m.stage==='random'?m.stage:'oni';NET.format=m.format==='time'?'time':'stock';NET.seconds=validSeconds(NET.format,m.seconds);NET.opts=m.opts||{};if(mode==='lobby')renderLobby();}
   else if(m.t==='start'){NET.mySlot=m.you;NET.matchId=m.id||0;NET.opts=m.opts||{};NET.format=m.format==='time'?'time':'stock';NET.seconds=validSeconds(NET.format,m.seconds);startNetBattle(m.slots,m.stage,m.rule,m.stocks,NET.format,NET.seconds);}
   else if(m.t==='result'){if(m.practice)practice=true;if(FS.length&&m.pl){FS.forEach((f,i)=>{f.place=m.pl[i];if(m.scores)f.score=m.scores[i];if(m.stocks)f.stocks=m.stocks[i];});finishReason=m.reason||'';sudden=!!m.sudden;winner=FS.find(f=>f.place===1)||FS[0];showResult();}}
   else if(m.t==='status'){NET.st={r:m.r,n:m.n,pk:m.pk};updResMsg();}
@@ -2994,14 +3124,15 @@ function guestGame(m){
 /* --- 共通 --- */
 function startNetBattle(slots,stage,rule,stocks,format='stock',seconds=0){
   stocks=clamp(+stocks||3,1,5);
-  setStage(stage||'oni');practice=rule==='practice';if(typeof setOrochiNet==='function')setOrochiNet(rule==='orochi');
+  setStage(stage||'oni');practice=rule==='practice';if(typeof setOrochiNet==='function')setOrochiNet(rule==='orochi');netStory=rule==='story';
   const xs=spawnXs(slots.length);
   FS=slots.map((s,i)=>{
     const host=NET.role==='host';
-    const f=makeFighter(s.char,xs[i],xs[i]<W/2?1:-1,host&&s.kind==='cpu','normal');
-    f.slot=s.slot;f.kind=s.kind;if(s.deshiOf!==undefined)f.deshiOf=s.deshiOf;if(host&&s.deshi)f.deshi=s.deshi;f.ctrl=s.slot===NET.mySlot?'local':(s.kind==='cpu'?(practice?'dummy':'cpu'):'remote');f.maxSt=practice?3:stocks;f.stocks=practice?99:stocks;f.hcap=clamp(+s.hcap||0,0,100);f.dmg=f.hcap;return f;
+    const f=makeFighter(s.char,xs[i],xs[i]<W/2?1:-1,host&&s.kind==='cpu',s.lv||'normal');
+    f.slot=s.slot;f.kind=s.kind;if(s.deshiOf!==undefined)f.deshiOf=s.deshiOf;if(host&&s.deshi)f.deshi=s.deshi;f.ctrl=s.slot===NET.mySlot?'local':(s.kind==='cpu'?(practice?'dummy':'cpu'):'remote');f.maxSt=practice?3:stocks;f.stocks=practice?99:stocks;f.hcap=clamp(+s.hcap||0,0,100);f.dmg=f.hcap;f.cos=clamp(s.cs|0,0,7);f.pose=clamp(s.ps|0,0,6);if(s.st){f.maxSt=f.stocks=s.st;}if(s.enemy)f.enemy=true;if(s.boss){f.c=Object.assign({},f.c,{name:s.boss,weight:f.c.weight*1.4});f.boss=true;}if(s.slv&&typeof applyLv==='function')applyLv(f,s.slv);if(s.ed){f.lvD=s.ed;f.lvW=1+(s.ed-1)*.6;}return f;
   });
   P1=FS[0];P2=FS[1];initMatch(format,seconds,stocks);
+  slots.forEach((s,i)=>{if(s.st&&FS[i]){FS[i].maxSt=FS[i].stocks=s.st;}});
   projs=[];parts=[];hitlag=0;shake=0;flash=0;bt=0;gameOverT=0;paused=false;winner=null;superFreeze=0;cutIn=null;
   for(const p of NET.peers){p.ready=false;p.picking=false;p.remoteI=null;p.lastCnt={j:0,a:0,s:0,u:0};}
   Object.assign(NET,{meReady:false,mePicking:false,on:true,ev:[],snap:null,myCnt:{j:0,a:0,s:0,u:0},prevLocal:emptyI(),seq:0,lastSeq:-1,st:{r:0,n:0,pk:0}});
@@ -3071,7 +3202,7 @@ function tryFull(){
 }
 
 /* ===== メニュー ===== */
-const OVERLAYS=['title','select','howto','pause','result','lobby','notice','story','storySel','settings','records','ending','branch','btnEdit'];
+const OVERLAYS=['gacha','coll','title','select','howto','pause','result','lobby','notice','story','storySel','settings','records','ending','branch','btnEdit'];
 function show(id){for(const o of OVERLAYS)$(o).classList.toggle('hidden',o!==id);}
 function goTitle(){if(typeof onGoTitle==='function')onGoTitle();storyMode=false;practice=false;setStage('oni');if(NET.role)netLeave();mode='title';paused=false;P1=P2=null;FS=[];netMode=false;setBattleUI(false);show('title');}
 /* 再戦（ネット対戦）：全員の準備ができたら始める */
@@ -3231,8 +3362,8 @@ function saveSets(){
   Object.assign(SETS,{snd:soundOn,art:classicArt,char:selChar,stage:selStage,stocks:selStocks,fmt:selFormat,sec:selSeconds,lv:selLevel,hcMe:selHcMe,hcCpu:selHcCpu});
   lsSet(SET_KEY,SETS);
 }
-const REC_DEF={battles:0,wins:0,kos:0,falls:0,perfect:0,sudden:0,net:0,netWins:0,orochi:0,orochiTry:0,items:0,otomo:0,supers:0,ledge:0,tut:0,chars:{},titles:[]};
-function loadRec(){const r=lsGet(REC_KEY)||{};const o=Object.assign({},REC_DEF,r);o.chars=Object.assign({},r.chars||{});o.titles=Array.isArray(r.titles)?r.titles:[];return o;}
+const REC_DEF={battles:0,wins:0,kos:0,falls:0,perfect:0,sudden:0,net:0,netWins:0,orochi:0,orochiTry:0,items:0,otomo:0,supers:0,ledge:0,tut:0,hardWins:0,fourWins:0,timeWins:0,close:0,streak:0,bestStreak:0,orochiHard:0,orochiSolo:0,equip:'',stages:{},chars:{},titles:[]};
+function loadRec(){const r=lsGet(REC_KEY)||{};const o=Object.assign({},REC_DEF,r);o.chars=Object.assign({},r.chars||{});o.stages=Object.assign({},r.stages||{});o.titles=Array.isArray(r.titles)?r.titles:[];return o;}
 let REC=loadRec();function saveRec(){lsSet(REC_KEY,REC);}
 const DESHI_DEF={n:0,cnt:{jab:0,side:0,up:0,down:0,air:0,spB:0,upB:0,sup:0},guard:0,frames:0,dist:0,distN:0,chars:{}};
 function loadDeshi(){const d=lsGet(DESHI_KEY)||{};const o=Object.assign({},DESHI_DEF,d);o.cnt=Object.assign({},DESHI_DEF.cnt,d.cnt||{});o.chars=Object.assign({},d.chars||{});return o;}
@@ -3307,7 +3438,7 @@ $('layDone').onclick=()=>{sfx('select');closeBtnEdit();};
 addEventListener('resize',()=>applyLay());
 
 /* --- 引き継ぎコード --- */
-function makeCode(){const o={v:1,s:lsGet('mukashi-fighters-story-v1')||prog,r:REC,d:DESHI,set:SETS};return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
+function makeCode(){const o={v:1,g:(typeof GC!=='undefined')?GC:null,s:lsGet('mukashi-fighters-story-v1')||prog,r:REC,d:DESHI,set:SETS};return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
 function readCode(txt){
   let o;try{o=JSON.parse(decodeURIComponent(escape(atob(String(txt).replace(/\s+/g,'')))));}catch(_){return'コードが正しくありません。もう一度コピーし直してください。';}
   if(!o||o.v!==1)return'コードが正しくありません。';
@@ -3317,6 +3448,12 @@ function readCode(txt){
     prog.unlocked=clamp(Math.round(u),5,STORY_ORDER.length);prog.cleared=cl;saveProg();}
   if(o.r&&typeof o.r==='object'&&(+o.r.battles||0)>=REC.battles){const t=[...new Set([...REC.titles,...(o.r.titles||[])])];REC=Object.assign(loadRec(),o.r);REC.titles=t;saveRec();}
   if(o.d&&typeof o.d==='object'&&(+o.d.n||0)>DESHI.n){DESHI=Object.assign({},DESHI_DEF,o.d);DESHI.cnt=Object.assign({},DESHI_DEF.cnt,o.d.cnt||{});saveDeshi();}
+  if(o.g&&typeof o.g==='object'&&typeof GC!=='undefined'){const g=o.g,U=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+    GC.coin=Math.max(GC.coin,+g.coin||0);GC.total=Math.max(GC.total||0,+g.total||0);GC.pulls=Math.max(GC.pulls||0,+g.pulls||0);
+    GC.chars=U(GC.chars,g.chars).filter(k=>GACHA_CHARS.includes(k));
+    for(const f of ['cos','pose'])for(const [k,a] of Object.entries(g[f]||{}))if(CHARS[k])GC[f][k]=U(GC[f][k],a).filter(i=>Number.isInteger(i));
+    for(const [k,v] of Object.entries(g.lv||{}))if(CHARS[k]&&v&&(v.l|0)>lvOf(k))GC.lv[k]={l:clamp(v.l|0,1,30),e:+v.e||0};
+    Object.assign(GC.epc,g.epc||{});Object.assign(GC.comp,g.comp||{});if(g.eq&&typeof g.eq==='object')GC.eq=Object.assign({},GC.eq,g.eq);saveGC();}
   if(o.set&&typeof o.set==='object'){lsSet(SET_KEY,o.set);SETS=loadSets();applySetsToUI();applyLay();}
   return'読み込みました。ストーリーの解放 '+prog.unlocked+'人、クリア '+prog.cleared.length+'つ、対戦 '+REC.battles+'回の記録です。';
 }
@@ -3484,6 +3621,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 /* ヒット・撃墜のフック */
 function hitFilter(att,tgt){
   if(orochiOn&&att&&FS.includes(att)&&FS.includes(tgt))return false;
+  if(typeof netStory!=='undefined'&&netStory&&att&&FS.includes(att)&&FS.includes(tgt)&&!att.enemy&&!tgt.enemy)return false;
   return true;
 }
 function onHitExt(att,tgt,kb,dmg,A){
@@ -3640,39 +3778,120 @@ function deshiObserve(me){
   DESHI.frames++;XS.ds++;
 }
 /* --- 戦績と称号 --- */
-const TITLES=[
- ['first','はじめの一歩','はじめて対戦した',r=>r.battles>=1],
- ['win1','初勝利','はじめて勝った',r=>r.wins>=1],
- ['win10','腕じまん','10回勝った',r=>r.wins>=10],
- ['win50','日本一','50回勝った',r=>r.wins>=50],
- ['ko30','ふっとばし名人','相手を30回ふっとばした',r=>r.kos>=30],
- ['perfect','無傷の勝利','残機を1つも減らさずに勝った',r=>r.perfect>=1],
- ['sudden','延長の鬼','サドンデスで勝った',r=>r.sudden>=1],
- ['story1','語り部見習い','ストーリーを1つクリアした',()=>prog.cleared.length>=1],
- ['story5','昔話博士','ストーリーを5つクリアした',()=>prog.cleared.length>=5],
- ['story19','全巻読破','19のストーリーをすべてクリアした',()=>prog.cleared.length>=STORY_ORDER.length],
- ['orochi','オロチ退治','ヤマタノオロチをたおした',r=>r.orochi>=1],
- ['net1','旅の仲間','ネット対戦をした',r=>r.net>=1],
- ['netwin','天下無双','ネット対戦で5回勝った',r=>r.netWins>=5],
- ['allchar','十九人の師匠','19人全員で対戦した',r=>ORDER.every(k=>r.chars[k]&&r.chars[k].b>0)],
- ['super20','奥義の達人','奥義を20回使った',r=>r.supers>=20],
- ['ledge20','がけっぷち職人','はしに20回つかまった',r=>r.ledge>=20],
- ['tut','修行完了','チュートリアルを終えた',r=>r.tut>=1],
- ['deshi10','師匠','弟子を10回修行させた',()=>DESHI.n>=10],
- ['items20','宝さがし','アイテムを20個ひろった',r=>r.items>=20],
- ['otomo10','おとも思い','おともを10回呼んだ',r=>r.otomo>=10],
- ['falls50','七転び八起き','50回ふっとばされても、あきらめなかった',r=>r.falls>=50]
-];
-function checkTitles(){const got=[];for(const [id,n,,c] of TITLES){if(!REC.titles.includes(id)&&c(REC)){REC.titles.push(id);got.push(n);}}saveRec();return got;}
+/* --- 称号（約100種類）。cfg でゲームごとの言葉を切りかえる --- */
+const TCFG=(typeof TITLE_CFG!=='undefined')?TITLE_CFG:{boss:'オロチ',bossFull:'ヤマタノオロチ',storyWord:'物語',allName:'十九人',hero:'日本一'};
+const TL_CAT={b:'対戦',w:'勝利',k:'ふっとばし',s:'ストーリー',c:'キャラ',n:'ネット',o:TCFG.boss+'退治',g:'ガチャ',e:'いろいろ',h:'かくし称号'};
+function buildTitles(){
+  const T=[];const add=(cat,id,name,desc,cond,prog,goal,hidden)=>T.push({cat,id,name,desc,cond,prog,goal,hidden:!!hidden});
+  const num=(cat,id,name,desc,key,goal,hidden)=>add(cat,id,name,desc,r=>(+r[key]||0)>=goal,r=>+r[key]||0,goal,hidden);
+  num('b','first','はじめの一歩','はじめて対戦した','battles',1);
+  num('b','b10','駆け出し','10回対戦した','battles',10);
+  num('b','b50','常連','50回対戦した','battles',50);
+  num('b','b100','歴戦のつわもの','100回対戦した','battles',100);
+  num('b','b300','百戦錬磨','300回対戦した','battles',300);
+  num('w','win1','初勝利','はじめて勝った','wins',1);
+  num('w','win10','腕じまん','10回勝った','wins',10);
+  num('w','win30','一騎当千','30回勝った','wins',30);
+  num('w','win50',TCFG.hero,'50回勝った','wins',50);
+  num('w','win100','天下無敵','100回勝った','wins',100);
+  num('w','win300','生ける伝説','300回勝った','wins',300);
+  num('w','perfect','無傷の勝利','残機を1つも減らさずに勝った','perfect',1);
+  num('w','perfect10','鉄壁','残機を減らさずに10回勝った','perfect',10);
+  num('w','hard1','下剋上','CPU「つよい」に勝った','hardWins',1);
+  num('w','hard10','強敵ごろし','CPU「つよい」に10回勝った','hardWins',10);
+  num('w','four1','乱戦の勝者','4人の乱戦で1位になった','fourWins',1);
+  num('w','four10','乱戦の覇者','4人の乱戦で10回1位になった','fourWins',10);
+  num('w','time1','時の勝者','時間制（得点）で勝った','timeWins',1);
+  num('w','time10','時をあやつる者','時間制（得点）で10回勝った','timeWins',10);
+  num('w','sudden','延長の鬼','サドンデスで勝った','sudden',1);
+  num('w','close1','ぎりぎりの勝利','残機1つで勝った（残機3以上の試合）','close',1);
+  num('w','close5','粘り腰','残機1つで5回勝った（残機3以上の試合）','close',5);
+  num('w','st3','三連勝','3回続けて勝った','bestStreak',3);
+  num('w','st5','五連勝','5回続けて勝った','bestStreak',5);
+  num('k','ko10','ふっとばし見習い','相手を10回ふっとばした','kos',10);
+  num('k','ko30','ふっとばし名人','相手を30回ふっとばした','kos',30);
+  num('k','ko100','ふっとばし大名人','相手を100回ふっとばした','kos',100);
+  num('k','falls50','七転び八起き','50回ふっとばされても、あきらめなかった','falls',50);
+  num('k','sup1','奥義初披露','はじめて奥義を使った','supers',1);
+  num('k','super20','奥義の達人','奥義を20回使った','supers',20);
+  num('k','sup100','奥義の極み','奥義を100回使った','supers',100);
+  num('k','ledge20','がけっぷち職人','はしに20回つかまった','ledge',20);
+  num('k','ledge100','がけっぷちの神','はしに100回つかまった','ledge',100);
+  const cl=()=>prog.cleared.length;
+  add('s','story1',TCFG.storyWord+'の聞き手','ストーリーを1つクリアした',()=>cl()>=1,cl,1);
+  add('s','story5',TCFG.storyWord+'博士','ストーリーを5つクリアした',()=>cl()>=5,cl,5);
+  add('s','story10',TCFG.storyWord+'の語り部','ストーリーを10クリアした',()=>cl()>=10,cl,10);
+  add('s','story19','全巻読破','ストーリーをすべてクリアした',()=>cl()>=STORY_ORDER.length,cl,STORY_ORDER.length);
+  for(const k of STORY_ORDER){const n=CHARS[k].short||CHARS[k].name;add('s','sc_'+k,n+'の'+TCFG.storyWord,'「'+STORIES[k].title+'」をクリアした',()=>prog.cleared.includes(k),()=>prog.cleared.includes(k)?1:0,1);}
+  for(const k of ORDER){const n=CHARS[k].short||CHARS[k].name;
+    add('c','cu_'+k,n+'使い',n+'で10回対戦した',r=>((r.chars[k]||{}).b||0)>=10,r=>(r.chars[k]||{}).b||0,10);
+    add('c','cw_'+k,n+'の達人',n+'で10回勝った',r=>((r.chars[k]||{}).w||0)>=10,r=>(r.chars[k]||{}).w||0,10);}
+  add('c','allchar',TCFG.allName+'の師匠','全員で対戦した',r=>ORDER.every(k=>r.chars[k]&&r.chars[k].b>0),r=>ORDER.filter(k=>r.chars[k]&&r.chars[k].b>0).length,ORDER.length);
+  add('c','allwin','万能の達人','全員で1回以上勝った',r=>ORDER.every(k=>r.chars[k]&&r.chars[k].w>0),r=>ORDER.filter(k=>r.chars[k]&&r.chars[k].w>0).length,ORDER.length);
+  num('n','net1','旅の仲間','ネット対戦をした','net',1);
+  num('n','net10','ネットの常連','ネット対戦を10回した','net',10);
+  num('n','net50','ネットの主','ネット対戦を50回した','net',50);
+  num('n','nw1','ネット初勝利','ネット対戦で勝った','netWins',1);
+  num('n','netwin','天下無双','ネット対戦で5回勝った','netWins',5);
+  num('n','nw20','天下統一','ネット対戦で20回勝った','netWins',20);
+  num('o','orochi',TCFG.boss+'退治',TCFG.bossFull+'をたおした','orochi',1);
+  num('o','oro5',TCFG.boss+'の天敵',TCFG.bossFull+'を5回たおした','orochi',5);
+  num('o','oroHard','大物殺し','「つよい」'+TCFG.bossFull+'をたおした','orochiHard',1);
+  num('o','oroSolo','孤高の英雄','なかまなしで'+TCFG.bossFull+'をたおした','orochiSolo',1);
+  num('e','tut','修行完了','チュートリアルを終えた','tut',1);
+  add('e','deshi10','師匠','弟子を10回修行させた',()=>DESHI.n>=10,()=>DESHI.n,10);
+  add('e','deshi30','大師匠','弟子を30回修行させた',()=>DESHI.n>=30,()=>DESHI.n,30);
+  num('e','items20','宝さがし','アイテムを20個ひろった','items',20);
+  num('e','items100','宝の山','アイテムを100個ひろった','items',100);
+  num('e','otomo10','おとも思い','おともを10回呼んだ','otomo',10);
+  num('e','oto50','おとも大将','おともを50回呼んだ','otomo',50);
+  const stn=r=>Object.keys(r.stages||{}).filter(k=>ST_ORDER.includes(k)).length;
+  add('e','st10','旅好き','10のステージで対戦した',r=>stn(r)>=10,stn,10);
+  add('e','stall','全国行脚','すべてのステージで対戦した',r=>stn(r)>=ST_ORDER.length,stn,ST_ORDER.length);
+  if(typeof GACHA_TITLES==='function')GACHA_TITLES(add,num);
+  num('h','st10w','十連勝','10回続けて勝った','bestStreak',10,true);
+  num('h','fall200','不死身','200回ふっとばされても、立ち上がった','falls',200,true);
+  num('h','ko300','星の数ほど','相手を300回ふっとばした','kos',300,true);
+  num('h','sud5','土壇場の強さ','サドンデスで5回勝った','sudden',5,true);
+  return T;
+}
+const TITLES=buildTitles();
+const TITLE_BY={};for(const t of TITLES)TITLE_BY[t.id]=t;
+function titleName(id){return TITLE_BY[id]?TITLE_BY[id].name:'';}
+function checkTitles(){const got=[];for(const t of TITLES){if(!REC.titles.includes(t.id)&&t.cond(REC)){REC.titles.push(t.id);got.push(t.name);if(typeof onTitleGot==='function')onTitleGot(t);}}saveRec();return got;}
+let recOpen={};
 function renderRecords(){
   checkTitles();const r=REC;let fav='-',fb=0;for(const k in r.chars)if(r.chars[k].b>fb&&CHARS[k]){fb=r.chars[k].b;fav=CHARS[k].name;}
   const rate=r.battles?Math.round(r.wins/r.battles*100):0;
-  let h=`<p><b>戦績</b></p><p>対戦 ${r.battles}回　勝ち ${r.wins}回（勝率 ${rate}％）　ふっとばした数 ${r.kos}　ふっとばされた数 ${r.falls}<br>`+
-    `ネット対戦 ${r.net}回（勝ち ${r.netWins}回）　オロチ退治 ${r.orochi}回成功（挑戦 ${r.orochiTry}回）<br>ストーリー クリア ${prog.cleared.length} / ${STORY_ORDER.length}　よく使うキャラ：${fav}</p>`;
-  h+=`<p><b>称号</b>（${r.titles.length} / ${TITLES.length}）</p><p>`+TITLES.map(([id,n,d])=>r.titles.includes(id)?`<span style="color:#ffd45c">★ ${n}</span>：${d}`:`<span style="color:#9a90b8">☆ ？？？</span>：${d}`).join('<br>')+'</p>';
+  let h=`<p><b>戦績</b></p><p>対戦 ${r.battles}回　勝ち ${r.wins}回（勝率 ${rate}％）　ふっとばした数 ${r.kos}　ふっとばされた数 ${r.falls}　最高連勝 ${r.bestStreak||0}<br>`+
+    `ネット対戦 ${r.net}回（勝ち ${r.netWins}回）　${TCFG.boss}退治 ${r.orochi}回成功（挑戦 ${r.orochiTry}回）<br>ストーリー クリア ${prog.cleared.length} / ${STORY_ORDER.length}　よく使うキャラ：${fav}</p>`;
+  if(typeof recordsExtra==='function')h+=recordsExtra();
+  const eq=r.equip&&TITLE_BY[r.equip]?TITLE_BY[r.equip].name:'なし';
+  h+=`<p><b>称号</b>（${r.titles.length} / ${TITLES.length}）　いまの称号：<span style="color:#ffd45c">${eq}</span></p><p class="note">手に入れた称号を押すと「いまの称号」にできます。いまの称号は、ネット対戦の部屋で名前の横に出ます。</p>`;
+  for(const cat in TL_CAT){const list=TITLES.filter(t=>t.cat===cat);if(!list.length)continue;const got=list.filter(t=>r.titles.includes(t.id)).length;
+    h+=`<details${recOpen[cat]?' open':''} data-cat="${cat}"><summary><b>${TL_CAT[cat]}</b>（${got} / ${list.length}）</summary><p>`+list.map(t=>{
+      const has=r.titles.includes(t.id),p=t.prog?Math.min(t.goal,t.prog(r)):0;
+      if(has)return`<span class="ttl" data-t="${t.id}" style="color:#ffd45c;cursor:pointer">${r.equip===t.id?'◆':'★'} ${t.name}</span>：${t.desc}`;
+      if(t.hidden)return`<span style="color:#9a90b8">☆ ？？？</span>：条件はひみつ`;
+      return`<span style="color:#9a90b8">☆ ？？？</span>：${t.desc}`+(t.goal>1?`（${p} / ${t.goal}）`:'');}).join('<br>')+'</p></details>';}
   h+='<p class="note">※戦績はこのスマホ（ブラウザ）の中だけに保存され、外へ送られることはありません。</p>';
   $('recBody').innerHTML=h;
+  $('recBody').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{recOpen[d.dataset.cat]=d.open;}));
+  $('recBody').querySelectorAll('.ttl').forEach(s=>s.onclick=()=>{REC.equip=REC.equip===s.dataset.t?'':s.dataset.t;saveRec();sfx('select');renderRecords();});
 }
+/* 結果のときに数える追加の記録 */
+function recordExtraResult(me,won){
+  if(!REC.stages)REC.stages={};
+  if(!practice&&!TUT&&STAGE&&STAGE.key)REC.stages[STAGE.key]=1;
+  if(orochiOn)return;
+  if(won){REC.streak=(REC.streak||0)+1;REC.bestStreak=Math.max(REC.bestStreak||0,REC.streak);}else REC.streak=0;
+  if(!won)return;
+  if(!NET.on&&!storyMode&&FS.some(f=>f!==me&&f.level==='hard'&&f.ctrl==='cpu'))REC.hardWins=(REC.hardWins||0)+1;
+  if(FS.length>=4)REC.fourWins=(REC.fourWins||0)+1;
+  if(matchFormat==='time')REC.timeWins=(REC.timeWins||0)+1;
+  if(matchFormat==='stock'&&!sudden&&(me.maxSt||3)>=3&&me.stocks===1)REC.close=(REC.close||0)+1;
+}
+
 /* --- 結果画面のフック --- */
 function addRank(html){const el=$('resRank');el.innerHTML+=(el.innerHTML?'<br>':'')+html;}
 function onResultExt(){
@@ -3686,7 +3905,7 @@ function onResultExt(){
     $('resText').textContent=ok?'オロチ退治、成功！':'オロチに敗れた…';
     $('resRank').innerHTML=`たおした首：${down} / 8`+(ok?'<br>出雲の国に、ふたたび平和がおとずれました。':'<br>力を合わせて、もう一度いどもう！');
     if(!NET.on){$('resSelect').textContent='キャラ・なかまを変える';$('againBtn').textContent='もう一度いどむ';}
-    REC.orochiTry++;if(ok)REC.orochi++;
+    REC.orochiTry++;if(ok){REC.orochi++;if(!NET.on&&SETS.olv==='hard')REC.orochiHard=(REC.orochiHard||0)+1;if(FS.length===1)REC.orochiSolo=(REC.orochiSolo||0)+1;}recordExtraResult(me,ok);
   }else{
     const won=winner===me||me.place===1;
     REC.battles++;if(won)REC.wins++;
@@ -3694,6 +3913,7 @@ function onResultExt(){
     if(won&&sudden)REC.sudden++;
     if(NET.on){REC.net++;if(won)REC.netWins++;}
     const c=REC.chars[me.key]||(REC.chars[me.key]={b:0,w:0});c.b++;if(won)c.w++;
+    recordExtraResult(me,won);
     if(storyMode&&STS){STS.lastPerfect=won&&P1.stocks===P1.maxSt;if(!won)STS.loss++;}
     const ah=updateAutoH();if(ah)addRank(ah);
   }
@@ -3813,7 +4033,7 @@ showStory=function(){_showStory();if(storyDetour)$('stProg').textContent='寄り
 /* --- エンディング --- */
 let ED=null,EM=null;
 function showEnding(){
-  let unlock='';
+  let unlock='';const firstClr=!prog.cleared.includes(storyChar);
   if(!prog.cleared.includes(storyChar)){
     prog.cleared.push(storyChar);
     if(prog.unlocked<STORY_ORDER.length){prog.unlocked++;const nk=STORY_ORDER[prog.unlocked-1];unlock=`新しいストーリー「${CHARS[nk].name}」が遊べるようになりました！`;}
@@ -3831,6 +4051,7 @@ function showEnding(){
   if(STS.detours.length)lines.push('寄り道した世界：'+STS.detours.map(k=>'「'+STORIES[k].title+'」').join('、'));
   if(nt.length)lines.push('新しい称号：「'+nt.join('」「')+'」');
   if(unlock)lines.push(unlock);
+  if(typeof gcAdd==='function'){const n=firstClr?200:50;gcAdd(n,'ストーリークリア');lines.push(`ストーリークリア：小判 ＋${n}枚${firstClr?'（はじめてのクリア）':''}`);}
   ED={key:storyChar,ph:0,pt:0,lb:bgT,pi:0,paras:S.ending.split(/\n\n+/).filter(Boolean),fr:fr.slice(0,7),A:route[4],B:route[0],lines,pp:[],tok:Math.random()};
   mode='ending';setBattleUI(false);storyEnd=true;
   ['endAgain','endToSel','endTitle'].forEach(id=>$(id).classList.add('hidden'));['endNext','endSkip'].forEach(id=>$(id).classList.remove('hidden'));
@@ -3968,6 +4189,9 @@ function coopTarget(f){
   return{x:best.x,y:best.y+34,c:{h:64,hw:30,name:'オロチ'},dead:false,atk:best.st==='lunge'?{}:null,inv:0,stocks:1,onGround:false,state:'air',vx:0,vy:0};
 }
 function coopSettle(){
+  if(typeof netStory!=='undefined'&&netStory){roundKO=[];if(winner)return true;const en=FS.filter(f=>f.enemy),hu=FS.filter(f=>!f.enemy);
+    if(en.length&&en.every(f=>f.stocks<=0)){hu.forEach(f=>f.place=1);en.forEach(f=>f.place=2);finishMatch(hu.find(f=>f.stocks>0)||hu[0],'ストーリー勝利');return true;}
+    if(hu.every(f=>f.stocks<=0)){en.forEach(f=>f.place=1);hu.forEach(f=>f.place=2);finishMatch(en[0]||FS[0],'全滅');return true;}return true;}
   if(!orochiOn)return false;
   roundKO=[];if(winner)return true;
   if(BOSS&&BOSS.dead&&BOSS.dT>130){finishMatch(FS[0],'オロチ退治成功');return true;}
@@ -4195,6 +4419,247 @@ function extHud(g){
 /* --- 起動時 --- */
 $('optWrap').appendChild($('lvRow'));$('lvRow').classList.add('sub');
 applySetsToUI();applyLay();refreshDeshiInfo();
+
+</script>
+<script>
+/* ===== 都市伝説ファイターズ：ガチャ画面・衣装・勝ちポーズ・クラーケン ===== */
+/* --- 色ちがい衣装の描画 --- */
+const tintCv=document.createElement('canvas'),maskCv=document.createElement('canvas');
+function tintRender(g,key,P,cos){
+  const C=COS[cos|0];if(!C){renderChar(g,key,P);return;}
+  const m=g.getTransform(),k=clamp(Math.hypot(m.a,m.b),.5,6),w=Math.ceil(260*k),h=Math.ceil(240*k);
+  for(const cv of [tintCv,maskCv]){if(cv.width<w)cv.width=w;if(cv.height<h)cv.height=h;}
+  const o=tintCv.getContext('2d'),q=maskCv.getContext('2d');
+  for(const x of [o,q]){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,tintCv.width,tintCv.height);x.setTransform(k,0,0,k,130*k,190*k);renderChar(x,key,P);x.setTransform(1,0,0,1,0,0);}
+  o.globalCompositeOperation=C.m;o.globalAlpha=C.a;o.fillStyle=C.c;o.fillRect(0,0,w,h);
+  o.globalAlpha=1;o.globalCompositeOperation='destination-in';o.drawImage(maskCv,0,0);o.globalCompositeOperation='source-over';
+  g.drawImage(tintCv,0,0,w,h,-130,-190,260,240);
+}
+function costumeRender(g,f,P){if(f.cos)tintRender(g,f.key,P,f.cos);else renderChar(g,f.key,P);}
+/* --- 小判 --- */
+let gcMsgs=[];
+function gcAdd(n,why){n=Math.round(n);if(!(n>0))return;GC.coin+=n;GC.total=(GC.total||0)+n;saveGC();gcMsgs.push(`${why}：小判 ＋${n}枚`);}
+let gcTN=0;
+function onTitleGot(t){GC.coin+=20;GC.total=(GC.total||0)+20;saveGC();gcTN++;}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+let netStory=false;
+function curStoryEp(){if(netStory&&NET.sto)return STORIES[NET.sto.char].stages[NET.sto.idx];if(storyMode)return(typeof curEp==='function')?curEp():STORIES[storyChar].stages[storyIdx];return null;}
+/* 経験値（ストーリー・クラーケン退治・ネットの助っ人のときだけ） */
+function gainExp(k,n){const o=GC.lv[k]||(GC.lv[k]={l:1,e:0});o.l=o.l||1;o.e=(o.e||0)+Math.round(n);const b=o.l;
+  while(o.l<LV_MAX&&o.e>=lvNeed(o.l)){o.e-=lvNeed(o.l);o.l++;}if(o.l>=LV_MAX)o.e=0;saveGC();
+  return o.l>b?`経験値 ＋${Math.round(n)}　レベルアップ！ Lv${b} → Lv${o.l}`:`経験値 ＋${Math.round(n)}（Lv${o.l}　つぎまで ${o.l>=LV_MAX?'最大です':(lvNeed(o.l)-o.e)}）`;}
+function trainLv(k){const o=GC.lv[k]||(GC.lv[k]={l:1,e:0});o.l=o.l||1;if(o.l>=LV_MAX)return'これ以上は上がりません（Lv30が最大です）';
+  const c=lvCost(o.l);if(GC.coin<c)return`小判が足りません（修行には ${c}枚 いります）`;GC.coin-=c;o.l++;o.e=0;saveGC();const nt=checkTitles();
+  sfx('ult');return`修行しました！ Lv${o.l-1} → Lv${o.l}（小判 −${c}枚）`+(nt.length?`　称号「${nt.join('」「')}」`:'');}
+const _onResultExt=onResultExt;
+onResultExt=function(){
+  gcMsgs=[];gcTN=0;const me=FS.find(isMine)||FS[0];
+  if(netStory)$('resRank').innerHTML='';
+  _onResultExt();
+  if(gcTN)gcMsgs.push(`称号ボーナス：小判 ＋${gcTN*20}枚`);gcTN=0;
+  if(TUT){if(TUT.fin&&!GC.tutBonus){GC.tutBonus=1;gcAdd(100,'チュートリアル完了');}}
+  else if(!practice&&me){
+    const won=netStory?!!(winner&&!winner.enemy):(winner===me||me.place===1);
+    let x=1,exp=0;
+    if(orochiOn){const ok=BOSS&&BOSS.dead;gcAdd(ok?60:20,TCFG.boss+'退治');exp=ok?50:20;}
+    else if(storyMode||netStory){
+      const st=curStoryEp(),key=netStory?NET.sto.char+':'+NET.sto.idx:storyChar+':'+storyIdx;
+      if(st&&st.lv==='hard')x=2;
+      if(won){gcAdd(20*x,x>1?'勝ち（つよい相手で2倍）':'勝ち');
+        if(!GC.epc[key]){GC.epc[key]=1;saveGC();gcAdd(60*x,'はじめてクリアした話');}
+        if(me.stocks>=(me.maxSt||3))gcAdd(20*x,'残機を減らさずに勝利');}
+      else gcAdd(5,'参加');
+      exp=(won?40:15)*(x>1?1.5:1);
+    }else{
+      x=(!NET.on&&FS.some(f=>f!==me&&f.ctrl==='cpu'&&f.level==='hard'))?2:1;
+      if(won)gcAdd(30*x,x>1?'勝ち（つよいCPUで2倍）':'勝ち');else gcAdd(10,'参加');
+      if(NET.on)gcAdd(10,'ネット対戦');
+    }
+    if(won&&GC.day!==todayKey()){GC.day=todayKey();saveGC();gcAdd(100,'今日はじめての勝利');}
+    if(exp)gcMsgs.push(CHARS[me.key].name+'：'+gainExp(me.key,exp));
+  }
+  if(gcMsgs.length)addRank(gcMsgs.join('<br>')+`<br>（いまの小判：${GC.coin}枚）`);
+  if(netStory)netStoryResult(me);
+  setResPose();
+};
+/* --- 勝ちポーズ（結果画面） --- */
+let RP=null;
+function setResPose(){
+  const w=winner&&!practice&&!orochiOn&&!TUT&&!(netStory&&winner.enemy)?winner:null;const box=$('resPose');
+  if(!w){box.classList.add('hidden');RP=null;return;}
+  const mine=isMine(w),e=mine&&!NET.on?gcEq(w.key):{c:w.cos|0,p:w.pose|0};
+  RP={key:w.key,c:e.c,p:clamp(e.p,0,WPOSES.length-1),t:0};box.classList.remove('hidden');
+  $('resLine').textContent='「'+WIN_LINES[w.key][RP.p]+'」';
+}
+function drawResPose(){
+  if(!RP)return;const cv=$('resPoseCv'),g=cv.getContext('2d'),c=CHARS[RP.key];RP.t++;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+  const sc=Math.min(1.5,120/(c.h+30)),ty=WPOSES[RP.p].ty,t=RP.t;g.save();g.translate(cv.width/2,cv.height-12);
+  if(ty==='jump')g.translate(0,-Math.abs(Math.sin(t*.1))*26);
+  if(ty==='laugh')g.translate(0,-Math.abs(Math.sin(t*.45))*5);
+  g.scale(sc,sc);if(ty==='spin')g.scale(Math.cos(t*.12)||.01,1);
+  if(ty==='bow'){const b=Math.max(0,Math.sin(t*.04))*.45;g.rotate(b);}
+  if(ty==='sway')g.rotate(Math.sin(t*.06)*.18);
+  const P={t,arm:{a:ty==='guts'?-2.3+Math.sin(t*.2)*.2:ty==='laugh'?-1.2+Math.sin(t*.45)*.3:-0.4},run:false,air:ty==='jump'&&Math.sin(t*.1)!==0,hurt:false,dizzy:false,phase:0,bob:Math.sin(t*.07)};
+  tintRender(g,RP.key,P,RP.c);g.restore();
+}
+/* --- ガチャ --- */
+const GPOOL={3:GACHA_CHARS.length?GACHA_CHARS.map(k=>({r:3,kind:'char',k})):NEW_ORDER.map(k=>({r:3,kind:'cos',k,i:GOLD}))};
+GPOOL[2]=[];GPOOL[1]=[];for(const k of NEW_ORDER){for(let i=1;i<=COS_N;i++)GPOOL[2].push({r:2,kind:'cos',k,i});for(let i=1;i<=POSE_N;i++)GPOOL[1].push({r:1,kind:'pose',k,i});}
+const PITY=50;
+function gRoll(){const x=Math.random();let r=x<0.08?3:x<0.40?2:1;if(GC.pity>=PITY-1)r=3;const a=GPOOL[r];return Object.assign({},a[Math.floor(Math.random()*a.length)]);}
+function gOwnedItem(it){return it.kind==='char'?GC.chars.includes(it.k):gcHas(it.kind,it.k,it.i);}
+function gFix3(it){/* キャラが全員そろったら★3は金色の衣装 */
+  if((it.kind==='char'&&GC.chars.length>=GACHA_CHARS.length)||(it.kind==='cos'&&it.i===GOLD&&gcHas('cos',it.k,GOLD))){const ks=NEW_ORDER.filter(k=>!gcHas('cos',k,GOLD));
+    if(ks.length)Object.assign(it,{kind:'cos',k:ks[Math.floor(Math.random()*ks.length)],i:GOLD});
+    else{const a=GPOOL[2];Object.assign(it,a[Math.floor(Math.random()*a.length)],{r:3});}}
+  return it;}
+function gGive(it){
+  if(it.r===3){gFix3(it);GC.pity=0;}else GC.pity=(GC.pity||0)+1;
+  if(gOwnedItem(it)){it.dup=true;GC.coin+=30;return it;}
+  it.isNew=true;if(it.kind==='char')GC.chars.push(it.k);else(GC[it.kind][it.k]||(GC[it.kind][it.k]=[])).push(it.i);
+  const k=it.k;if(!GC.comp[k]&&[...Array(COS_N)].every((_,i)=>gcHas('cos',k,i+1))&&[...Array(POSE_N)].every((_,i)=>gcHas('pose',k,i+1))){GC.comp[k]=1;GC.coin+=300;GC.total=(GC.total||0)+300;it.comp=true;}
+  return it;
+}
+function gName(it){const n=CHARS[it.k].short||CHARS[it.k].name;return it.kind==='char'?n:it.kind==='cos'?`${n}の衣装「${COS[it.i].n}」`:`${n}の勝ちポーズ「${WPOSES[it.i].n}」`;}
+function gachaPull(n){
+  const cost=n===10?900:100;if(GC.coin<cost){$('gcMsg').textContent=`小判が足りません（あと${cost-GC.coin}枚）。対戦やストーリーで小判をためよう！`;sfx('select');return;}
+  GC.coin-=cost;$('gcMsg').textContent='';let res=[];for(let i=0;i<n;i++)res.push(gRoll());
+  const left=GACHA_CHARS.filter(k=>!GC.chars.includes(k));
+  if(n===10&&left.length){const have=res.some(it=>it.kind==='char'&&left.includes(it.k));if(!have)res[9]={r:3,kind:'char',k:left[Math.floor(Math.random()*left.length)]};}
+  const out=[];for(const it of res){if(GC.pity>=PITY-1&&it.r<3){const a=GPOOL[3];Object.assign(it,a[Math.floor(Math.random()*a.length)],{r:3});}out.push(gGive(it));}
+  res=out;GC.pulls+=n;GC.newc+=res.filter(it=>it.isNew&&it.kind==='char').length;saveGC();
+  sfx('ult');showGachaAnim(res);const nt=checkTitles();const ms=[];
+  const cp=res.filter(x=>x.comp);if(cp.length)ms.push('「'+cp.map(x=>CHARS[x.k].name).join('」「')+'」の衣装とポーズがぜんぶそろいました！ ごほうび 小判 ＋'+(300*cp.length)+'枚');
+  if(nt.length)ms.push('称号「'+nt.join('」「')+'」を手に入れました！（小判 ＋'+(nt.length*20)+'枚）');
+  $('gcMsg').textContent=ms.join('　');
+  refreshGacha();
+}
+let GA=null;
+function showGachaAnim(res){GA={res,t:0,shown:0};$('gcRes').innerHTML='';$('gcSkip').classList.remove('hidden');$('gc1').disabled=$('gc10').disabled=true;}
+function finishGachaAnim(){if(!GA)return;while(GA.shown<GA.res.length)revealOne();GA.t=9999;}
+function revealOne(){const it=GA.res[GA.shown++],d=document.createElement('div');d.className='gcItem r'+it.r+(it.isNew?' nw':'')+(it.i===GOLD&&it.kind==='cos'?' gold':'');
+  d.innerHTML='<canvas width="84" height="84"></canvas><div class="gs"></div><div class="gn"></div><div class="gt"></div>';
+  d.querySelector('.gs').textContent='★'.repeat(it.r);d.querySelector('.gn').textContent=gName(it);d.querySelector('.gt').textContent=it.isNew?'NEW!':'かぶり（小判＋30）';
+  $('gcRes').appendChild(d);const cv=d.querySelector('canvas'),g=cv.getContext('2d'),c=CHARS[it.k],sc=Math.min(1,62/(c.h+24));
+  g.save();g.translate(42,78);g.scale(sc,sc);tintRender(g,it.k,{t:0,arm:{a:it.kind==='pose'?-2.2:-0.4},run:false,air:false,hurt:false,dizzy:false,phase:0,bob:0},it.kind==='cos'?it.i:0);g.restore();
+  if(it.r===3)sfx('ult');else sfx('select');
+  if(GA.shown>=GA.res.length){$('gcSkip').classList.add('hidden');$('gc1').disabled=$('gc10').disabled=false;
+    const nc=GA.res.filter(x=>x.isNew&&x.kind==='char');if(nc.length)$('gcMsg').textContent=('新しいキャラ「'+nc.map(x=>CHARS[x.k].name).join('」「')+'」が使えるようになりました！　'+$('gcMsg').textContent).trim();}
+}
+function drawGacha(){
+  const cv=$('gcCv'),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+  const t=bgT;g.fillStyle='#2a1a44';rr(g,150,20,180,190,24);g.fill();g.strokeStyle='#ffd45c';g.lineWidth=3;g.stroke();
+  g.fillStyle='rgba(180,220,255,.25)';circ(g,240,90,62);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=2;g.beginPath();g.arc(240,90,62,0,7);g.stroke();
+  const shake=GA&&GA.t<50?Math.sin(GA.t*1.3)*5:0;
+  for(let i=0;i<9;i++){const a=i*0.7+t*.01,x=240+Math.cos(a)*(20+i*4)+shake,y=100+Math.sin(a*1.3)*(14+i*2);g.fillStyle=['#ff6b6b','#ffd45c','#7ee08a','#7cc8ff','#d8a0ff'][i%5];circ(g,x,y,9);g.fillStyle='rgba(255,255,255,.6)';circ(g,x-3,y-3,3);}
+  g.fillStyle='#ffd45c';rr(g,220,160,40,24,6);g.fill();g.fillStyle='#3a2414';g.font='bold 14px '+FONT;g.textAlign='center';g.fillText('ふしぎガチャ',240,236);
+  if(GA&&GA.t<9999){GA.t++;if(GA.t>50&&(GA.t-50)%14===0&&GA.shown<GA.res.length)revealOne();
+    if(GA.t>30&&GA.t<70){g.fillStyle=`rgba(255,240,180,${.6*Math.sin((GA.t-30)/40*Math.PI)})`;g.fillRect(0,0,cv.width,cv.height);}}
+}
+function refreshGacha(){const left=PITY-(GC.pity||0);
+  $('gcCoin').textContent=`小判：${GC.coin}枚　／　${GACHA_CHARS.length?`キャラ ${FREE_CHARS.length+GC.chars.length} / ${NEW_ORDER.length}人　／　`:''}★3確定まで あと${left}回`;}
+function openGacha(){mode='gacha';$('gcMsg').textContent='';GA=null;$('gcRes').innerHTML='';$('gcSkip').classList.add('hidden');$('gc1').disabled=$('gc10').disabled=false;refreshGacha();show('gacha');}
+/* --- コレクション --- */
+let collSel=NEW_ORDER[0];
+function openColl(){mode='coll';renderColl();show('coll');}
+function renderColl(msg){
+  const b=$('collBody');let h='<div class="cards collCards">';
+  for(const k of NEW_ORDER){const own=gcOwned(k);h+=`<div class="card${k===collSel?' on':''}${own?'':' lock'}" data-k="${k}"><canvas width="120" height="120"></canvas><div class="cn">${own?(CHARS[k].short||CHARS[k].name):'？？？'}${GC.comp[k]?'★':''}</div></div>`;}
+  h+='</div><div id="collDet"></div>';b.innerHTML=h;
+  b.querySelectorAll('.card').forEach(d=>d.onclick=()=>{collSel=d.dataset.k;sfx('select');renderColl();});
+  b.querySelectorAll('.card canvas').forEach(cv=>{const k=cv.parentElement.dataset.k,c=CHARS[k],g=cv.getContext('2d'),sc=Math.min(1,90/(c.h+26)),e=gcEq(k);
+    g.save();g.translate(60,112);g.scale(sc,sc);tintRender(g,k,{t:0,arm:{a:-0.4},run:false,air:false,hurt:false,dizzy:false,phase:0,bob:0},gcOwned(k)?e.c:0);g.restore();
+    if(!gcOwned(k)){g.globalCompositeOperation='source-atop';g.fillStyle='#241a3a';g.fillRect(0,0,120,120);g.globalCompositeOperation='source-over';}});
+  const k=collSel,own=gcOwned(k),e=gcEq(k),c=CHARS[k],l=lvOf(k),o=GC.lv[k]||{};
+  const ncs=[...Array(COS_N)].filter((_,i)=>gcHas('cos',k,i+1)).length,nps=[...Array(POSE_N)].filter((_,i)=>gcHas('pose',k,i+1)).length;
+  let d=`<p><b>${own?c.name:'？？？'}</b>　${own?'':'（ガチャで手に入れると使えます）'}</p>`;
+  if(own)d+=`<p class="note">${c.desc}</p>`;
+  d+=`<p><b>ストーリー用のレベル</b>：${lvText(l)}<br><span class="note">ストーリー・${TCFG.boss}退治・ネットの助っ人で戦うと経験値がたまります。対戦とネット対戦では、全員同じ強さです。${l<LV_MAX?`　つぎのレベルまで 経験値${lvNeed(l)-(o.e||0)}`:''}</span></p>`;
+  if(l<LV_MAX)d+=`<div class="row"><button class="mid" id="collTrain">小判で修行する（${lvCost(l)}枚 → Lv${l+1}）</button></div>`;
+  if(msg)d+=`<p class="msg">${msg}</p>`;
+  d+=`<p><b>色ちがい衣装</b>（${ncs} / ${COS_N}＋金色）押すと着がえます</p><div class="row chips">`+COS.map((C,i)=>{const h=gcHas('cos',k,i);return`<button class="chip${e.c===i?' on':''}" data-t="c" data-i="${i}" ${h?'':'disabled'}>${i?C.n:'ふつう'}${h?'':'（未）'}</button>`;}).join('')+'</div>';
+  d+=`<p><b>勝ちポーズとセリフ</b>（${nps} / ${POSE_N}）</p><div class="row chips">`+WPOSES.map((p,i)=>{const h=gcHas('pose',k,i);return`<button class="chip${e.p===i?' on':''}" data-t="p" data-i="${i}" ${h?'':'disabled'}>${p.n}${h?'：「'+WIN_LINES[k][i]+'」':'（未）'}</button>`;}).join('')+'</div>';
+  d+=`<p class="note">${GC.comp[k]?'★このキャラの衣装とポーズは、ぜんぶそろいました！':'衣装6色とポーズ6種がぜんぶそろうと、ごほうびに小判300枚がもらえます。'}</p>`;
+  $('collDet').innerHTML=d;
+  $('collDet').querySelectorAll('.chip').forEach(bt=>bt.onclick=()=>{const q=GC.eq[k]||(GC.eq[k]={});if(bt.dataset.t==='c')q.c=+bt.dataset.i;else q.p=+bt.dataset.i;saveGC();sfx('select');renderColl();});
+  const tb=$('collTrain');if(tb)tb.onclick=()=>renderColl(trainLv(k));
+}
+/* --- 自分のキャラに衣装・ポーズ・レベルをつける --- */
+const _extMatchStart=extMatchStart;
+extMatchStart=function(){if(!NET.on)netStory=false;_extMatchStart();
+  if(!NET.on){for(const f of FS){if(isMine(f)){const e=gcEq(f.key);f.cos=e.c;f.pose=e.p;}else{f.cos=0;f.pose=0;}}
+    if(storyMode||orochiOn){for(const f of FS)if(isMine(f))applyLv(f,lvOf(f.key));}}
+  if(netStory&&NET.sto){const st=STORIES[NET.sto.char].stages[NET.sto.idx];showNarr(`${st.title}　${st.text.replace(/\n/g,'')}`);}
+};
+/* --- キャラのロック（選択画面） --- */
+function gcLockCards(){document.querySelectorAll('#cards .card').forEach(d=>{const own=gcOwned(d.dataset.c);d.classList.toggle('lock',!own);d.querySelector('.cn').textContent=own?(CHARS[d.dataset.c].short||CHARS[d.dataset.c].name):'？？？';});if(!gcOwned(selChar)){selChar=NEW_ORDER[0];}}
+function gachaLockMsg(k){const el=$('charDesc');el.innerHTML='<b>？？？</b><span>このキャラは、まだ使えません。タイトルの「ガチャ」で手に入れると使えます（お金はかかりません）。</span>';sfx('select');}
+const _openSelect=openSelect;openSelect=function(net){gcLockCards();previewCache.clear();_openSelect(net);document.querySelectorAll('#cards .card').forEach(x=>x.classList.toggle('on',x.dataset.c===selChar));showDesc();};
+/* --- ストーリーにネットで助っ人を呼ぶ --- */
+function stNetHost(){
+  ensureAC();sfx('select');tryFull();
+  NET.sto={char:storyChar,idx:storyIdx,bonus:storyBonus,loss:STS?STS.loss||0:0};NET.rule='story';NET.fillCpu=false;
+  selChar=storyChar;NET.myChar=storyChar;netMode=true;storyMode=false;
+  mode='lobby';setLobbyBusy(false);lobbyMsg('');$('lobbyHost').classList.add('hidden');$('lobbyList').innerHTML='';show('lobby');
+  netHost();
+}
+function updStLv(){
+  const el=$('stLv');if(!el)return;const show=!$('stGo').classList.contains('hidden');
+  el.classList.toggle('hidden',!show);$('stNet').classList.toggle('hidden',!show);$('stTrain').classList.toggle('hidden',!show||lvOf(storyChar)>=LV_MAX);
+  el.textContent=`${CHARS[storyChar].name}のレベル：${lvText(lvOf(storyChar))}`;
+  $('stTrain').textContent=`小判で修行（${lvCost(lvOf(storyChar))}枚）`;
+}
+const _showStoryTD=showStory;showStory=function(){_showStoryTD();updStLv();};
+function netStoryResult(me){
+  const s=NET.sto;if(!s)return;const won=!!(winner&&!winner.enemy),last=s.idx>=STORIES[s.char].stages.length-1;
+  $('resText').textContent=won?(last?'勝ち！ ストーリークリア！':'勝ち！ みんなの力で勝ちました'):'まけてしまった…';
+  if(won&&last){NET.stoDone={...s};$('againBtn').textContent='エンディングを見る';$('againBtn').disabled=false;$('resSelect').classList.add('hidden');
+    $('resMsg').textContent='「エンディングを見る」を押すと、部屋をぬけてエンディングが始まります。助っ人のみなさんも、このストーリーをクリアしたことになります。';}
+  else{$('againBtn').textContent=won?'つぎの話へ':'もういちど挑戦';$('resMsg').textContent=(won?'':'次の挑戦では、全員の残機が1つ増えます。')+'全員が押すと始まります。';
+    if(NET.role==='host')$('resSelect').classList.add('hidden');}
+  if(NET.role==='host'){if(won){if(!last){s.idx++;s.bonus=0;}}else{s.bonus=Math.min(5,(s.bonus||0)+1);s.loss=(s.loss||0)+1;}netSend({t:'sto',sto:s});}
+}
+function netStoryEnding(){
+  const s=NET.stoDone;NET.stoDone=null;
+  if(NET.role){try{netSend({t:'bye'});}catch(_){}NET.leaving=true;setTimeout(netReset,150);}
+  netStory=false;NET.sto=null;NET.rule='battle';netMode=false;
+  storyChar=s.char;storyIdx=STORIES[s.char].stages.length-1;storyMode=true;
+  if(typeof resetStoryStats==='function')resetStoryStats();if(STS){STS.loss=s.loss||0;STS.tries=STORIES[s.char].stages.length+(s.loss||0);}
+  P1=P2=null;FS=[];setBattleUI(false);showEnding();
+}
+const _againClick=$('againBtn').onclick;
+$('againBtn').onclick=()=>{if(NET.stoDone){sfx('select');netStoryEnding();return;}_againClick();};
+const _netLost=netLost;netLost=function(t){if(NET.stoDone){netReset();return;}_netLost(t);};
+const _guestCtrl=guestCtrl;guestCtrl=function(m){if(m&&m.t==='sto'){NET.sto=m.sto;return;}_guestCtrl(m);};
+const _lobbyHeadExt=lobbyHeadExt;lobbyHeadExt=function(sn){
+  if(NET.rule==='story'&&NET.sto&&STORIES[NET.sto.char]){const s=NET.sto,st=STORIES[s.char].stages[s.idx];
+    return`<div style="color:#ffe9c2">ストーリーの助っ人：${CHARS[s.char].name}「${STORIES[s.char].title}」　${st.title}<br>あいて：${CHARS[st.enemy].name}　ステージ：${STAGES[st.stage].name}　残機：${3+(s.bonus||0)}<br><span style="font-size:.9em">助っ人は2人まで。助っ人どうしは攻撃が当たりません。勝つと、全員に小判と経験値が入ります。</span></div>`;}
+  return _lobbyHeadExt(sn);};
+const _syncLobbyExt=syncLobbyExt;syncLobbyExt=function(){_syncLobbyExt();const story=NET.rule==='story';
+  document.querySelectorAll('#lobbyHost .row,#lobbyHost .chk').forEach(el=>el.classList.toggle('hidden',story));};
+$('stNet').onclick=stNetHost;
+$('stTrain').onclick=()=>{const m=trainLv(storyChar);updStLv();$('stLv').textContent+='　'+m;};
+const _lobbyBack=$('lobbyBack').onclick;
+$('lobbyBack').onclick=()=>{if(NET.rule==='story'&&NET.role==='host'&&NET.sto){sfx('select');const s=NET.sto;netReset();NET.rule='battle';NET.sto=null;netMode=false;
+  storyChar=s.char;storyIdx=s.idx;storyBonus=s.bonus||0;storyMode=true;showStory();return;}
+  if(NET.rule==='story'){NET.rule='battle';NET.sto=null;}_lobbyBack();};
+const _onGoTitle=onGoTitle;onGoTitle=function(){_onGoTitle();netStory=false;if(!NET.stoDone){NET.sto=null;}if(NET.rule==='story')NET.rule='battle';};
+/* --- 画面の更新 --- */
+const _drawPrevAll=typeof drawPreviews==='function'?drawPreviews:null;
+(function loopHook(){
+  if(mode==='gacha')drawGacha();
+  if(mode==='result')drawResPose();
+  requestAnimationFrame(loopHook);
+})();
+$('toGacha').onclick=()=>{ensureAC();sfx('select');openGacha();};
+$('toColl').onclick=()=>{ensureAC();sfx('select');openColl();};
+$('gc1').onclick=()=>gachaPull(1);$('gc10').onclick=()=>gachaPull(10);
+$('gcSkip').onclick=()=>finishGachaAnim();
+$('gcCol').onclick=()=>{sfx('select');openColl();};
+$('gcBack').onclick=()=>{sfx('select');goTitle();};
+$('collBack').onclick=()=>{sfx('select');goTitle();};
+gcLockCards();
 
 </script>
 </body>
